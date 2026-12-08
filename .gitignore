@@ -1,0 +1,7 @@
+.dart_tool/
+build/
+coverage/
+doc/api/
+pubspec.lock
+*.iml
+.DS_Store

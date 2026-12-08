@@ -1,0 +1,66 @@
+name: Deploy Docs Site (Jaspr)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'schemas/**'
+      - 'site/**'
+      - 'tool/generate_docs.dart'
+      - '.github/workflows/deploy-docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Verify generated docs match schemas/
+        run: dart run tool/generate_docs.dart --check
+
+      - name: Install site dependencies
+        working-directory: site
+        run: dart pub get
+
+      - name: Check docs links & llms.txt
+        working-directory: site
+        run: dart run tool/check_docs.dart
+
+      - name: Build static Jaspr site
+        working-directory: site
+        run: dart run jaspr_cli:jaspr build
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/build/jaspr
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

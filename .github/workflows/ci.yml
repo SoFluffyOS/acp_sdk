@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  sdk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Verify generated SDK matches schemas/
+        run: dart run tool/generate.dart --check
+
+      - name: Verify generated docs match schemas/
+        run: dart run tool/generate_docs.dart --check
+
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed lib test tool
+
+      - name: Analyze SDK
+        run: dart analyze --fatal-infos
+
+      - name: Run SDK tests
+        run: dart test -r expanded
+
+  site:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Install site dependencies
+        working-directory: site
+        run: dart pub get
+
+      - name: Check docs links & llms.txt
+        working-directory: site
+        run: dart run tool/check_docs.dart
+
+      - name: Analyze Jaspr site
+        working-directory: site
+        run: dart analyze --fatal-infos
+
+      - name: Build static Jaspr site
+        working-directory: site
+        run: dart run jaspr_cli:jaspr build

@@ -1,0 +1,103 @@
+name: Sync ACP Schemas & Generate Dart SDK
+
+on:
+  schedule:
+    # Check upstream releases every 6 hours.
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Optional specific upstream release tag (e.g. schema-v1.36.1 or schema-v2.0.0-beta.5)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: acp-schema-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Sync all upstream ACP schema tracks
+        id: sync
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -n "${{ inputs.tag }}" ]; then
+            dart run tool/sync_schemas.dart --tag "${{ inputs.tag }}"
+          else
+            dart run tool/sync_schemas.dart
+          fi
+
+      - name: Regenerate Dart SDK for all tracks
+        if: steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: dart run tool/generate.dart
+
+      - name: Regenerate docs reference & landing track metadata
+        if: steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: dart run tool/generate_docs.dart
+
+      - name: Verify generated output determinism
+        if: steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          dart run tool/generate.dart --check
+          dart run tool/generate_docs.dart --check
+
+      - name: Verify formatting
+        if: steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: dart format --output=none --set-exit-if-changed lib test tool
+
+      - name: Analyze SDK
+        if: steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: dart analyze --fatal-infos
+
+      - name: Run SDK tests
+        if: steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: dart test -r expanded
+
+      - name: Verify Jaspr site & docs links
+        if: steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        working-directory: site
+        run: |
+          dart pub get
+          dart run tool/check_docs.dart
+          dart analyze --fatal-infos
+          dart run jaspr_cli:jaspr build
+
+      - name: Create or update Pull Request
+        if: steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: bot/acp-schema-sync
+          delete-branch: true
+          commit-message: 'chore(schema): sync ACP schemas (${{ steps.sync.outputs.summary }})'
+          title: 'chore(schema): sync ACP schemas (${{ steps.sync.outputs.summary }})'
+          body: |
+            Automated Agent Client Protocol (ACP) schema synchronization, Dart SDK regeneration, and Jaspr docs update.
+
+            **Updated tracks:** `${{ steps.sync.outputs.summary }}`
+            **Upstream repository:** https://github.com/agentclientprotocol/agent-client-protocol/releases
+
+            ### Verification
+            - [x] Synced all `schema-v*` tracks (`stable` + `unstable`) into `schemas/`
+            - [x] Regenerated all Dart models, sealed unions, enums, and typed RPC clients/handlers
+            - [x] Regenerated Markdown schema references, landing track cards, and `llms.txt`
+            - [x] Verified `dart run tool/generate.dart --check` and `tool/generate_docs.dart --check`
+            - [x] Verified `dart analyze --fatal-infos`, `dart test`, and `jaspr build`

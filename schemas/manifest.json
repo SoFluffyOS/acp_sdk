@@ -1,0 +1,30 @@
+{
+  "repository": "agentclientprotocol/agent-client-protocol",
+  "defaultTrack": "v1",
+  "tracks": {
+    "v1": {
+      "major": 1,
+      "tag": "schema-v1.36.1",
+      "stable": {
+        "schema": "schemas/v1/schema.json",
+        "meta": "schemas/v1/meta.json"
+      },
+      "unstable": {
+        "schema": "schemas/v1/schema.unstable.json",
+        "meta": "schemas/v1/meta.unstable.json"
+      }
+    },
+    "v2": {
+      "major": 2,
+      "tag": "schema-v2.0.0-beta.5",
+      "stable": {
+        "schema": "schemas/v2/schema.json",
+        "meta": "schemas/v2/meta.json"
+      },
+      "unstable": {
+        "schema": "schemas/v2/schema.unstable.json",
+        "meta": "schemas/v2/meta.unstable.json"
+      }
+    }
+  }
+}

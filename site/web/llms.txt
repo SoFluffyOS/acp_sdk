@@ -1,0 +1,20 @@
+# acp_sdk
+
+> Auto-generated, zero-dependency Dart 3 SDK for the Agent Client Protocol (ACP) tracking every official upstream schema track with fault-tolerant, forward-compatible parsing and bounded-memory JSON-RPC 2.0 transports.
+
+## Guides
+
+- [Overview](/docs): Package architecture and core principles
+- [Installation](/docs/getting-started/installation): Add acp_sdk and choose a track
+- [Quick Start](/docs/getting-started/quickstart): Build a bidirectional ACP client and agent
+- [Transports & Connections](/docs/guides/transports): Bounded NDJSON stdio, memory transport, cancellation
+- [Safe Parsing & Performance](/docs/guides/safe-parsing): Forward compatibility, x-deserialize hints, zero-copy fast paths
+- [Schema Tracks & CI Sync](/docs/guides/schema-tracks): Multi-track entrypoints and GitHub Actions automation
+
+## Auto-Generated Schema & RPC References
+
+- [Reference Overview](/docs/reference): Summary of all synced schema tracks
+- [ACP V1 Stable Reference](/docs/reference/v1): `schema-v1.36.1` (209 definitions, 27 RPC methods)
+- [ACP V1 Unstable Reference](/docs/reference/v1-unstable): `schema-v1.36.1` (282 definitions, 42 RPC methods)
+- [ACP V2 Stable Reference](/docs/reference/v2): `schema-v2.0.0-beta.5` (220 definitions, 20 RPC methods)
+- [ACP V2 Unstable Reference](/docs/reference/v2-unstable): `schema-v2.0.0-beta.5` (301 definitions, 35 RPC methods)
