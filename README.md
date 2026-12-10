@@ -2,6 +2,8 @@
 
 Auto-generated, **zero-dependency** Dart 3 SDK for the [Agent Client Protocol (ACP)](https://github.com/agentclientprotocol/agent-client-protocol), tracking **every upstream schema track** automatically via GitHub Actions.
 
+**Documentation & Schema Reference:** [agentclientprotocol.sofluffy.io](https://agentclientprotocol.sofluffy.io) · **Source:** [SoFluffyOS/acp_sdk](https://github.com/SoFluffyOS/acp_sdk)
+
 ## Why `acp_sdk`?
 
 - **Tracks all upstream ACP schema tracks automatically:**
@@ -99,6 +101,6 @@ cd site && dart pub get && dart run tool/check_docs.dart && dart run jaspr_cli:j
 
 ## GitHub Actions Automation
 
-- [`.github/workflows/sync-schema.yml`](.github/workflows/sync-schema.yml) checks upstream GitHub Releases every 6 hours (and supports manual `workflow_dispatch` with an optional `--tag` override), regenerates all tracks and docs references, runs full analysis, tests, and `jaspr build`, and opens a Pull Request automatically when upstream schemas change.
-- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) verifies generated-code and docs determinism (`--check`), formatting, strict static analysis, SDK tests, and the static Jaspr build on every push and PR.
-- [`.github/workflows/deploy-docs.yml`](.github/workflows/deploy-docs.yml) builds and deploys the Jaspr landing page & docs site (`site/build/jaspr`) to GitHub Pages automatically on push to `main`.
+- [`.github/workflows/sync-schema.yml`](https://github.com/SoFluffyOS/acp_sdk/blob/main/.github/workflows/sync-schema.yml) checks upstream GitHub Releases every 6 hours (and supports manual `workflow_dispatch` with an optional `--tag` override), regenerates all tracks and docs references, runs full analysis, tests, and `jaspr build`, and opens a Pull Request automatically when upstream schemas change.
+- [`.github/workflows/ci.yml`](https://github.com/SoFluffyOS/acp_sdk/blob/main/.github/workflows/ci.yml) verifies generated-code and docs determinism (`--check`), formatting, strict static analysis, SDK tests, `dart pub publish --dry-run`, and the static Jaspr build on every push and PR.
+- [`.github/workflows/deploy-docs.yml`](https://github.com/SoFluffyOS/acp_sdk/blob/main/.github/workflows/deploy-docs.yml) builds and deploys the Jaspr landing page & docs site (`site/build/jaspr`) to Cloudflare Pages at [agentclientprotocol.sofluffy.io](https://agentclientprotocol.sofluffy.io) automatically on push to `main`.
