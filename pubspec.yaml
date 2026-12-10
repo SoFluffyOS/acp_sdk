@@ -4,8 +4,8 @@ description: >-
   tracking all v1 and v2 schema tracks with fault-tolerant parsing and JSON-RPC 2.0.
 version: 0.1.0
 homepage: https://agentclientprotocol.sofluffy.io
-repository: https://github.com/simonpham/acp_sdk
-issue_tracker: https://github.com/simonpham/acp_sdk/issues
+repository: https://github.com/SoFluffyOS/acp_sdk
+issue_tracker: https://github.com/SoFluffyOS/acp_sdk/issues
 documentation: https://agentclientprotocol.sofluffy.io/docs
 topics:
   - acp
