@@ -28,7 +28,7 @@ class NotFoundPage extends StatelessComponent {
           const a(classes: 'btn btn-primary', href: '/', [
             Component.text('Home'),
           ]),
-          const a(classes: 'btn btn-ghost', href: SiteLinks.docs, [
+          const a(classes: 'btn btn-subtle', href: SiteLinks.docs, [
             Component.text('Browse Docs'),
           ]),
         ]),

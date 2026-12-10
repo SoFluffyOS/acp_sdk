@@ -1,4 +1,5 @@
 .dart_tool/
+.wrangler/
 build/
 coverage/
 doc/api/

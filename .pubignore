@@ -1,4 +1,5 @@
 .github/
+.wrangler/
 docs/
 schemas/
 site/
