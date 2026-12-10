@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: agentclientprotocol/agent-client-protocol @ schema-v2.0.0-beta.5 (unstable)
+// Source: agentclientprotocol/agent-client-protocol @ schema-v2.0.0-beta.6 (unstable)
 // ignore_for_file: lines_longer_than_80_chars, unused_element,
 // ignore_for_file: unnecessary_cast, avoid_catching_errors,
 // ignore_for_file: prefer_const_constructors, non_constant_identifier_names,
@@ -11496,6 +11496,14 @@ extension type const ErrorCode(int value) {
   /// This capability is not part of the spec yet, and may be removed or changed at any point.
   static const ErrorCode quotaExceeded = ErrorCode(-32003);
 
+  /// **Overloaded**: The receiver cannot handle the request now because it, or a service it depends on,
+  /// is at capacity. A later attempt can succeed.
+  ///
+  /// **UNSTABLE**
+  ///
+  /// This capability is not part of the spec yet, and may be removed or changed at any point.
+  static const ErrorCode overloaded = ErrorCode(-32004);
+
   /// All specification-defined values for [ErrorCode].
   static const List<ErrorCode> values = <ErrorCode>[
     parseError,
@@ -11508,6 +11516,7 @@ extension type const ErrorCode(int value) {
     resourceNotFound,
     unsupportedProtocolVersion,
     quotaExceeded,
+    overloaded,
   ];
 
   /// Whether this value is one of the specification-defined constants.
@@ -11856,11 +11865,15 @@ final class ForkSessionRequest {
   /// The session cursor to fork at. The new session's history is the source
   /// session's history before the cursor.
   ///
-  /// Optional. Omitted and `null` are equivalent and fork the whole session.
+  /// Optional. Omitted and `null` are equivalent. Without it, the Agent chooses
+  /// the position to fork at. The Agent MUST NOT reject the request only
+  /// because it has no `cursorId`, and SHOULD fork at the latest position it
+  /// can. Clients SHOULD send it when they hold a cursor that advertises
+  /// `capabilities.fork` for the position they want.
+  ///
   /// Clients MUST only send the ID of a cursor that the Agent announced on the
   /// source session and that currently advertises `capabilities.fork`. The Agent
-  /// rejects any other ID with `-32602`. It does not fall back to forking the
-  /// whole session.
+  /// rejects any other ID with `-32602`.
   final CursorId? cursorId;
 
   /// The working directory for this session. Must be an absolute path.
@@ -11889,20 +11902,22 @@ final class ForkSessionRequest {
   ///
   /// This capability is not part of the spec yet, and may be removed or changed at any point.
   ///
-  /// Initial values for the forked session's config options.
+  /// Initial values for the forked session's configuration options.
   ///
-  /// Optional. Omitted and `null` are equivalent to an empty list. Clients MUST only send
-  /// this when the Agent advertises `session.options`.
+  /// Clients MUST send `configOptions` only when the Agent advertises `session.options`.
+  /// When they include the field, they MUST send an array. Omit it or send `[]` to use
+  /// the configuration the fork would otherwise start with.
   ///
-  /// The Agent applies the entries in list order on top of the configuration the fork
-  /// starts with, as if the Client had called `session/set_config_option` for each entry
-  /// after the session was set up. Malformed entries and duplicate `configId` values fail
-  /// the request with `-32602`. The Agent MUST ignore an entry whose `configId` is unknown,
-  /// whose `type` does not match the option, or whose value is not allowed when it is
-  /// applied. The `configOptions` in the response contain the values the session actually
-  /// has. The Agent SHOULD NOT send `config_option_update` notifications for these entries,
-  /// and SHOULD NOT send other `session/update` notifications caused by applying them
-  /// before it responds.
+  /// The Agent applies the entries in order to the fork's starting configuration, as if
+  /// the Client had called `session/set_config_option` once per entry after setup.
+  ///
+  /// The Agent returns `-32602` (Invalid params) for a malformed entry or a duplicate
+  /// `configId`. It MUST ignore an entry if the `configId` is unknown, the `type` does
+  /// not match the option, or the option does not accept the value at that point.
+  ///
+  /// The response reports the resulting values in `configOptions`. The Agent SHOULD NOT
+  /// send `config_option_update` notifications for these entries. It SHOULD NOT send
+  /// other `session/update` notifications caused by these entries before it responds.
   final List<InitialSessionConfigOption> configOptions;
 
   /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
@@ -17037,19 +17052,22 @@ final class NewSessionRequest {
   ///
   /// This capability is not part of the spec yet, and may be removed or changed at any point.
   ///
-  /// Initial values for the session's config options.
+  /// Initial values for the new session's configuration options.
   ///
-  /// Optional. Omitted and `null` are equivalent to an empty list. Clients MUST only send
-  /// this when the Agent advertises `session.options`.
+  /// Clients MUST send `configOptions` only when the Agent advertises `session.options`.
+  /// When they include the field, they MUST send an array. Omit it or send `[]` to use
+  /// the Agent's defaults for the new session.
   ///
-  /// The Agent applies the entries in list order, as if the Client had called
-  /// `session/set_config_option` for each entry after the session was set up. Malformed
-  /// entries and duplicate `configId` values fail the request with `-32602`. The Agent MUST
-  /// ignore an entry whose `configId` is unknown, whose `type` does not match the option,
-  /// or whose value is not allowed when it is applied. The `configOptions` in the response contain the values the session actually
-  /// has. The Agent SHOULD NOT send `config_option_update` notifications for these entries,
-  /// and SHOULD NOT send other `session/update` notifications caused by applying them
-  /// before it responds.
+  /// The Agent applies the entries in order, as if the Client had called
+  /// `session/set_config_option` once per entry after setup.
+  ///
+  /// The Agent returns `-32602` (Invalid params) for a malformed entry or a duplicate
+  /// `configId`. It MUST ignore an entry if the `configId` is unknown, the `type` does
+  /// not match the option, or the option does not accept the value at that point.
+  ///
+  /// The response reports the resulting values in `configOptions`. The Agent SHOULD NOT
+  /// send `config_option_update` notifications for these entries. It SHOULD NOT send
+  /// other `session/update` notifications caused by these entries before it responds.
   final List<InitialSessionConfigOption> configOptions;
 
   /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
@@ -23260,22 +23278,24 @@ final class ResumeSessionRequest {
   ///
   /// This capability is not part of the spec yet, and may be removed or changed at any point.
   ///
-  /// Initial values for the session's config options.
+  /// Initial values for the resumed session's configuration options.
   ///
-  /// Optional. Omitted and `null` are equivalent to an empty list. Clients MUST only send
-  /// this when the Agent advertises `session.options`.
+  /// Clients MUST send `configOptions` only when the Agent advertises `session.options`.
+  /// When they include the field, they MUST send an array. Omit it or send `[]` to use
+  /// the session's restored values.
   ///
-  /// The Agent applies the entries in list order, as if the Client had called
-  /// `session/set_config_option` for each entry after the session was set up. Malformed
-  /// entries and duplicate `configId` values fail the request with `-32602`. The Agent MUST
-  /// ignore an entry whose `configId` is unknown, whose `type` does not match the option,
-  /// or whose value is not allowed when it is applied. The `configOptions` in the response contain the values the session actually
-  /// has. The Agent SHOULD NOT send `config_option_update` notifications for these entries
-  /// on the requesting connection. If the session is active on other connections, the
-  /// Agent SHOULD send `config_option_update` on those connections.
+  /// The Agent applies the entries in order, as if the Client had called
+  /// `session/set_config_option` once per entry after setup. It applies the entries
+  /// before it replays history for `replayFrom` and before it responds.
   ///
-  /// The Agent applies the entries before it replays history for `replayFrom` and before
-  /// it responds.
+  /// The Agent returns `-32602` (Invalid params) for a malformed entry or a duplicate
+  /// `configId`. It MUST ignore an entry if the `configId` is unknown, the `type` does
+  /// not match the option, or the option does not accept the value at that point.
+  ///
+  /// The response reports the resulting values in `configOptions`. The Agent SHOULD NOT
+  /// send `config_option_update` notifications for these entries on the requesting
+  /// connection. If the session is active on other connections, the Agent SHOULD send
+  /// `config_option_update` on those connections.
   final List<InitialSessionConfigOption> configOptions;
 
   /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
@@ -24160,17 +24180,13 @@ final class SessionCapabilities {
   /// config option values on session setup requests.
   final SessionOptionsCapabilities? options;
 
-  /// **UNSTABLE**
-  ///
-  /// This capability is not part of the spec yet, and may be removed or changed at any point.
-  ///
   /// Whether the Agent supports `session/set_title`.
   ///
-  /// Agents report titles through `session/list` and `session_info_update` without this
-  /// capability. It only advertises that Clients can set titles.
-  ///
   /// Optional. Omitted and `null` are equivalent and mean the Agent does not advertise support.
-  /// Supplying `{}` means the Agent supports setting session titles.
+  /// Supplying `{}` means Clients can set session titles.
+  ///
+  /// Agents report titles through `session/list` and `session_info_update` whether or not
+  /// they advertise this capability.
   final SessionTitleCapabilities? title;
 
   /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
@@ -26239,9 +26255,10 @@ final class SessionOptionsRequest {
   /// The working directory to resolve options for. Must be an absolute path.
   final AbsolutePath cwd;
 
-  /// Additional workspace roots to resolve options for. Each path MUST be absolute.
+  /// Workspace roots the Agent uses alongside `cwd` to determine session options.
   ///
-  /// Optional. Omitted and `null` are equivalent to an empty list.
+  /// If a Client includes `additionalDirectories`, it MUST send an array of absolute
+  /// paths. Omit the field or send `[]` to use `cwd` as the only workspace root.
   final List<AbsolutePath> additionalDirectories;
 
   /// The session to resolve options for.
@@ -27113,14 +27130,11 @@ final class SessionSystemPromptOverrideCapabilities {
   String toString() => 'SessionSystemPromptOverrideCapabilities(meta: $meta)';
 }
 
-/// **UNSTABLE**
+/// Capabilities for the `session/set_title` method.
 ///
-/// This capability is not part of the spec yet, and may be removed or changed at any point.
+/// Supplying `{}` means Clients can set session titles.
 ///
-/// Capabilities for Client-set session titles.
-///
-/// Supplying `{}` means the Agent supports `session/set_title`. Agents report titles
-/// through `session/list` and `session_info_update` without this capability.
+/// See protocol docs: [Checking support](https://agentclientprotocol.com/protocol/v2/draft/session-titles#checking-support)
 final class SessionTitleCapabilities {
   const SessionTitleCapabilities({
     this.meta,
@@ -29194,19 +29208,17 @@ final class SetSessionConfigOptionResponse {
       'SetSessionConfigOptionResponse(configOptions: $configOptions, meta: $meta)';
 }
 
-/// **UNSTABLE**
-///
-/// This capability is not part of the spec yet, and may be removed or changed at any point.
-///
 /// Request parameters for setting the title of a session.
 ///
 /// Only available if the Agent supports the `session.title` capability.
 ///
-/// The session does not need to be active on the connection. Any session the Agent would
-/// return from `session/list` can be retitled. A session that does not exist gets `-32002`.
+/// The session does not need to be active on the connection, so Clients can rename sessions
+/// they found through `session/list`. A session that does not exist gets `-32002`.
 ///
-/// The Agent responds only after it has stored the title. After a successful response, the
-/// Agent SHOULD NOT replace the title with one it generates automatically.
+/// The Agent responds once it has stored the title. After that, the Agent SHOULD NOT
+/// replace the title with one it generates.
+///
+/// See protocol docs: [Setting a title](https://agentclientprotocol.com/protocol/v2/draft/session-titles#setting-a-title)
 final class SetSessionTitleRequest {
   const SetSessionTitleRequest({
     required this.sessionId,
@@ -29247,15 +29259,14 @@ final class SetSessionTitleRequest {
 
   static const Set<String> _knownKeys = <String>{'sessionId', 'title', '_meta'};
 
-  /// The ID of the session to retitle.
+  /// The ID of the session to rename.
   final SessionId sessionId;
 
-  /// The new plain-text title for the session.
+  /// The new title for the session, in plain text.
   ///
-  /// Required and non-null. Omission and explicit `null` are both invalid. The Agent MAY
-  /// normalize the title before storing it, for example by trimming whitespace or
-  /// truncating it. The Agent rejects a title that fails its validation, including one
-  /// that is empty after normalization, with `-32602`.
+  /// Required and non-null. The Agent MAY normalize the title before storing it, for
+  /// example by trimming whitespace or truncating it. A title the Agent doesn't accept,
+  /// including one that is empty after normalization, gets `-32602`.
   final String title;
 
   /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
@@ -29309,11 +29320,9 @@ final class SetSessionTitleRequest {
       'SetSessionTitleRequest(sessionId: $sessionId, title: $title, meta: $meta)';
 }
 
-/// **UNSTABLE**
-///
-/// This capability is not part of the spec yet, and may be removed or changed at any point.
-///
 /// Response from setting the title of a session.
+///
+/// See protocol docs: [Setting a title](https://agentclientprotocol.com/protocol/v2/draft/session-titles#setting-a-title)
 final class SetSessionTitleResponse {
   const SetSessionTitleResponse({
     required this.title,
@@ -29349,9 +29358,9 @@ final class SetSessionTitleResponse {
 
   static const Set<String> _knownKeys = <String>{'title', '_meta'};
 
-  /// The plain-text title the Agent stored.
+  /// The title the Agent stored, in plain text.
   ///
-  /// This differs from the requested title if the Agent normalized it. Clients SHOULD
+  /// It differs from the requested title if the Agent normalized it. Clients SHOULD
   /// display this value rather than the one they sent.
   final String title;
 
@@ -33870,10 +33879,14 @@ final class Usage {
 }
 
 /// Context window and cost update for a session.
+///
+/// Omitted fields leave the last reported values unchanged. `null` clears the
+/// corresponding value. A concrete `_meta` object patches the stored metadata by
+/// top-level key.
 final class UsageUpdate {
   const UsageUpdate({
-    required this.used,
-    required this.size,
+    this.used,
+    this.size,
     this.cost,
     this.meta,
     this.extra = const <String, Object?>{},
@@ -33887,17 +33900,19 @@ final class UsageUpdate {
     String path, [
     Set<String> extraIgnore = const <String>{},
   ]) => UsageUpdate(
-    used: AcpJson.readRequired<int>(
+    used: AcpJson.readOptional<int>(
       map,
       'used',
       AcpJson.expectInt,
       parentPath: path,
+      defaultOnError: false,
     ),
-    size: AcpJson.readRequired<int>(
+    size: AcpJson.readOptional<int>(
       map,
       'size',
       AcpJson.expectInt,
       parentPath: path,
+      defaultOnError: false,
     ),
     cost: AcpJson.readOptional<Cost>(
       map,
@@ -33924,10 +33939,14 @@ final class UsageUpdate {
   };
 
   /// Tokens currently in context.
-  final int used;
+  ///
+  /// Omitted leaves the last reported value unchanged. `null` clears it. A value replaces it.
+  final int? used;
 
   /// Total context window size in tokens.
-  final int size;
+  ///
+  /// Omitted leaves the last reported size unchanged. `null` clears it. A value replaces it.
+  final int? size;
 
   /// Cumulative session cost.
   ///
@@ -33949,21 +33968,21 @@ final class UsageUpdate {
 
   Map<String, Object?> toJson() => <String, Object?>{
     if (extra.isNotEmpty) ...extra,
-    'used': used,
-    'size': size,
+    if (used != null) 'used': used!,
+    if (size != null) 'size': size!,
     if (cost != null) 'cost': cost!.toJson(),
     if (meta != null) '_meta': meta!,
   };
 
   UsageUpdate copyWith({
-    int? used,
-    int? size,
+    Object? used = acpUnset,
+    Object? size = acpUnset,
     Object? cost = acpUnset,
     Object? meta = acpUnset,
     Map<String, Object?>? extra,
   }) => UsageUpdate(
-    used: used ?? this.used,
-    size: size ?? this.size,
+    used: identical(used, acpUnset) ? this.used : used as int?,
+    size: identical(size, acpUnset) ? this.size : size as int?,
     cost: identical(cost, acpUnset) ? this.cost : cost as Cost?,
     meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
     extra: extra ?? this.extra,

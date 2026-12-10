@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: agentclientprotocol/agent-client-protocol @ schema-v1.36.1 (stable)
+// Source: agentclientprotocol/agent-client-protocol @ schema-v1.37.0 (stable)
 // ignore_for_file: lines_longer_than_80_chars, unused_import
 
 library;
@@ -14,7 +14,7 @@ import 'schema.g.dart';
 /// Metadata describing the generated ACP schema track.
 abstract final class AcpTrackInfo {
   static const String trackId = 'v1';
-  static const String schemaTag = 'schema-v1.36.1';
+  static const String schemaTag = 'schema-v1.37.0';
   static const String channel = 'stable';
   static const int protocolVersion = 1;
 }
@@ -31,6 +31,7 @@ abstract final class AcpAgentMethods {
   static const String sessionCancel = 'session/cancel';
   static const String sessionList = 'session/list';
   static const String sessionDelete = 'session/delete';
+  static const String sessionSetTitle = 'session/set_title';
   static const String sessionResume = 'session/resume';
   static const String sessionClose = 'session/close';
   static const String logout = 'logout';
@@ -234,6 +235,19 @@ final class AcpAgentClient {
     'session/set_mode',
     params.toJson(),
     (raw) => SetSessionModeResponse.fromJson(raw, r'$.result'),
+    timeout: timeout,
+    cancelToken: cancelToken,
+  );
+
+  /// Sends `session/set_title` request.
+  Future<SetSessionTitleResponse> sessionSetTitle(
+    SetSessionTitleRequest params, {
+    Duration? timeout,
+    AcpCancelToken? cancelToken,
+  }) => connection.sendRequest<SetSessionTitleResponse>(
+    'session/set_title',
+    params.toJson(),
+    (raw) => SetSessionTitleResponse.fromJson(raw, r'$.result'),
     timeout: timeout,
     cancelToken: cancelToken,
   );
@@ -460,6 +474,12 @@ abstract mixin class AcpAgentHandler {
     SetSessionModeRequest params,
     AcpRequestContext context,
   ) => throw AcpRpcException.methodNotFound('session/set_mode');
+
+  /// Handles incoming `session/set_title` request.
+  FutureOr<SetSessionTitleResponse> sessionSetTitle(
+    SetSessionTitleRequest params,
+    AcpRequestContext context,
+  ) => throw AcpRpcException.methodNotFound('session/set_title');
 }
 
 /// Registers all typed request and notification handlers from [handler] on [connection].
@@ -527,6 +547,11 @@ void registerAgentHandler(AcpConnection connection, AcpAgentHandler handler) {
   connection.onRequest('session/set_mode', (raw, ctx) async {
     final req = SetSessionModeRequest.fromJson(raw, r'$.params');
     final response = await handler.sessionSetMode(req, ctx);
+    return response.toJson();
+  });
+  connection.onRequest('session/set_title', (raw, ctx) async {
+    final req = SetSessionTitleRequest.fromJson(raw, r'$.params');
+    final response = await handler.sessionSetTitle(req, ctx);
     return response.toJson();
   });
   connection.onNotification('session/cancel', (raw) async {

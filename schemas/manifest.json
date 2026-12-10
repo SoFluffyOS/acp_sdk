@@ -4,7 +4,7 @@
   "tracks": {
     "v1": {
       "major": 1,
-      "tag": "schema-v1.36.1",
+      "tag": "schema-v1.37.0",
       "stable": {
         "schema": "schemas/v1/schema.json",
         "meta": "schemas/v1/meta.json"
@@ -16,7 +16,7 @@
     },
     "v2": {
       "major": 2,
-      "tag": "schema-v2.0.0-beta.5",
+      "tag": "schema-v2.0.0-beta.6",
       "stable": {
         "schema": "schemas/v2/schema.json",
         "meta": "schemas/v2/meta.json"

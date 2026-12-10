@@ -272,6 +272,7 @@ Future<void> main(List<String> args) async {
     if (!dryRun && changes.isNotEmpty) {
       const encoder = JsonEncoder.withIndent('  ');
       manifestFile.writeAsStringSync('${encoder.convert(newManifest)}\n');
+      _syncPubspecVersion(orderedTracks[defaultTrack] as Map<String, Object?>?);
     }
 
     final summary = changes.isEmpty
@@ -288,6 +289,29 @@ Future<void> main(List<String> args) async {
     }
   } finally {
     client.close(force: true);
+  }
+}
+
+/// Keeps `pubspec.yaml` version aligned with the default track's schema tag
+/// (e.g., `schema-v1.37.0` -> `version: 1.37.0`).
+void _syncPubspecVersion(Map<String, Object?>? defaultTrackData) {
+  final tag = defaultTrackData?['tag'];
+  if (tag is! String) return;
+  final parsed = _SemVer.tryParse(tag);
+  if (parsed == null) return;
+  final targetVersion =
+      '${parsed.major}.${parsed.minor}.${parsed.patch}'
+      '${parsed.preRelease != null ? '-${parsed.preRelease}' : ''}';
+  final pubspecFile = File('pubspec.yaml');
+  if (!pubspecFile.existsSync()) return;
+  final current = pubspecFile.readAsStringSync();
+  final updated = current.replaceFirst(
+    RegExp(r'^version:\s*[^\s]+', multiLine: true),
+    'version: $targetVersion',
+  );
+  if (updated != current) {
+    pubspecFile.writeAsStringSync(updated);
+    stdout.writeln('Updated pubspec.yaml version to $targetVersion.');
   }
 }
 

@@ -44,11 +44,11 @@ Pick the entrypoint for the protocol track you want:
 
 | Import | Track | Upstream tag | Protocol |
 | :--- | :--- | :--- | :---: |
-| `package:acp_sdk/acp_sdk.dart` | Default (`v1` stable + runtime) | `schema-v1.36.1` | v1 |
-| `package:acp_sdk/v1.dart` | ACP v1 stable | `schema-v1.36.1` | v1 |
-| `package:acp_sdk/v1_unstable.dart` | ACP v1 unstable (incl. proxy) | `schema-v1.36.1` | v1 |
-| `package:acp_sdk/v2.dart` | ACP v2 stable | `schema-v2.0.0-beta.5` | v2 |
-| `package:acp_sdk/v2_unstable.dart` | ACP v2 unstable (incl. proxy) | `schema-v2.0.0-beta.5` | v2 |
+| `package:acp_sdk/acp_sdk.dart` | Default (`v1` stable + runtime) | `schema-v1.37.0` | v1 |
+| `package:acp_sdk/v1.dart` | ACP v1 stable | `schema-v1.37.0` | v1 |
+| `package:acp_sdk/v1_unstable.dart` | ACP v1 unstable (incl. proxy) | `schema-v1.37.0` | v1 |
+| `package:acp_sdk/v2.dart` | ACP v2 stable | `schema-v2.0.0-beta.6` | v2 |
+| `package:acp_sdk/v2_unstable.dart` | ACP v2 unstable (incl. proxy) | `schema-v2.0.0-beta.6` | v2 |
 | `package:acp_sdk/runtime.dart` | Shared JSON-RPC 2.0 & transports only | — | — |
 | `package:acp_sdk/stdio.dart` | `dart:io` helpers for `stdin`/`stdout` & `Process` | — | — |
 

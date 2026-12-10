@@ -4,7 +4,7 @@ order: 5
 
 # ACP V2 Unstable Reference
 
-Generated from `agentclientprotocol/agent-client-protocol` release `schema-v2.0.0-beta.5` (unstable channel, wire protocol `v2`).
+Generated from `agentclientprotocol/agent-client-protocol` release `schema-v2.0.0-beta.6` (unstable channel, wire protocol `v2`).
 
 ```dart
 import 'package:acp_sdk/v2_unstable.dart';
@@ -13,7 +13,7 @@ import 'package:acp_sdk/v2_unstable.dart';
 ## Track Metadata
 
 - **Track ID:** `v2_unstable`
-- **Upstream tag:** `schema-v2.0.0-beta.5`
+- **Upstream tag:** `schema-v2.0.0-beta.6`
 - **Protocol version:** `2`
 - **Schema definitions:** `301`
 - **RPC methods:** `35`
@@ -85,7 +85,7 @@ Generated as zero-cost Dart `extension type const` wrappers. Unknown wire values
 | `DiffFileType` | `text`, `binary`, `directory`, `symlink` | Kind of file content represented by a diff change. |
 | `DiffPatchFormat` | `git_patch` | Text patch format used by `DiffPatch`. |
 | `ElicitationSchemaType` | `object` | Type discriminator for elicitation schemas. |
-| `ErrorCode` | `-32700`, `-32600`, `-32601`, `-32602`, `-32603`, `-32800`, `-32000`, `-32002`, … (10 total) | Predefined error codes for common JSON-RPC and ACP-specific errors. |
+| `ErrorCode` | `-32700`, `-32600`, `-32601`, `-32602`, `-32603`, `-32800`, `-32000`, `-32002`, … (11 total) | Predefined error codes for common JSON-RPC and ACP-specific errors. |
 | `IconTheme` | `light`, `dark` | Theme an icon is designed for. |
 | `LlmProtocol` | `anthropic`, `openai`, `azure`, `vertex`, `bedrock` | **UNSTABLE** |
 | `NoticeSeverity` | `info`, `warning`, `error` | Severity hint for a session notice. |
@@ -325,12 +325,12 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `SessionSystemPromptCapabilities` | 0 | 2 | Capabilities for Client-provided system prompts. |
 | `SessionSystemPromptModeCapabilities` | 0 | 2 | System prompt delivery modes the Agent supports in addition to `append`. |
 | `SessionSystemPromptOverrideCapabilities` | 0 | 1 | Capabilities for the `override` system prompt mode. |
-| `SessionTitleCapabilities` | 0 | 1 | **UNSTABLE** |
+| `SessionTitleCapabilities` | 0 | 1 | Capabilities for the `session/set_title` method. |
 | `SetProviderRequest` | 3 | 5 | **UNSTABLE** |
 | `SetProviderResponse` | 0 | 1 | **UNSTABLE** |
 | `SetSessionConfigOptionResponse` | 1 | 2 | Response to `session/set_config_option` method. |
-| `SetSessionTitleRequest` | 2 | 3 | **UNSTABLE** |
-| `SetSessionTitleResponse` | 1 | 2 | **UNSTABLE** |
+| `SetSessionTitleRequest` | 2 | 3 | Request parameters for setting the title of a session. |
+| `SetSessionTitleResponse` | 1 | 2 | Response from setting the title of a session. |
 | `Skill` | 2 | 4 | **UNSTABLE** |
 | `SkillReference` | 1 | 2 | **UNSTABLE** |
 | `StringMultiSelectItems` | 1 | 2 | String item schema for multi-select enum properties. |
@@ -363,7 +363,7 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `UnsupportedProtocolVersionErrorData` | 2 | 3 | Data for the `-32022` (Unsupported protocol version) error. |
 | `UpdateSessionNotification` | 2 | 3 | Notification containing a session update from the Agent. |
 | `Usage` | 3 | 7 | **UNSTABLE** |
-| `UsageUpdate` | 2 | 4 | Context window and cost update for a session. |
+| `UsageUpdate` | 0 | 4 | Context window and cost update for a session. |
 | `UserMessage` | 1 | 3 | A user message upsert. |
 
 ## Type Aliases (29)

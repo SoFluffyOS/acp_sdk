@@ -16,7 +16,7 @@ In your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  acp_sdk: ^0.1.0
+  acp_sdk: ^1.37.0
 ```
 
 Or install from a local path or Git repository:

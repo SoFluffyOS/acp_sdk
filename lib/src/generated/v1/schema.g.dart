@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: agentclientprotocol/agent-client-protocol @ schema-v1.36.1 (stable)
+// Source: agentclientprotocol/agent-client-protocol @ schema-v1.37.0 (stable)
 // ignore_for_file: lines_longer_than_80_chars, unused_element,
 // ignore_for_file: unnecessary_cast, avoid_catching_errors,
 // ignore_for_file: prefer_const_constructors, non_constant_identifier_names,
@@ -15371,6 +15371,7 @@ final class SessionCapabilities {
     this.delete,
     this.additionalDirectories,
     this.systemPrompt,
+    this.title,
     this.resume,
     this.close,
     this.meta,
@@ -15414,6 +15415,13 @@ final class SessionCapabilities {
       parentPath: path,
       defaultOnError: true,
     ),
+    title: AcpJson.readOptional<SessionTitleCapabilities>(
+      map,
+      'title',
+      SessionTitleCapabilities.fromJson,
+      parentPath: path,
+      defaultOnError: true,
+    ),
     resume: AcpJson.readOptional<SessionResumeCapabilities>(
       map,
       'resume',
@@ -15443,6 +15451,7 @@ final class SessionCapabilities {
     'delete',
     'additionalDirectories',
     'systemPrompt',
+    'title',
     'resume',
     'close',
     '_meta',
@@ -15477,6 +15486,15 @@ final class SessionCapabilities {
   /// Supplying `{}` means the agent supports `systemPrompt` in `append` mode.
   final SessionSystemPromptCapabilities? systemPrompt;
 
+  /// Whether the Agent supports `session/set_title`.
+  ///
+  /// Optional. Omitted or `null` both mean the Agent does not advertise support.
+  /// Supplying `{}` means Clients can set session titles.
+  ///
+  /// Agents report titles through `session/list` and `session_info_update` whether or not
+  /// they advertise this capability.
+  final SessionTitleCapabilities? title;
+
   /// Whether the agent supports `session/resume`.
   ///
   /// Optional. Omitted or `null` both mean the agent does not advertise support.
@@ -15506,6 +15524,7 @@ final class SessionCapabilities {
     if (additionalDirectories != null)
       'additionalDirectories': additionalDirectories!.toJson(),
     if (systemPrompt != null) 'systemPrompt': systemPrompt!.toJson(),
+    if (title != null) 'title': title!.toJson(),
     if (resume != null) 'resume': resume!.toJson(),
     if (close != null) 'close': close!.toJson(),
     if (meta != null) '_meta': meta!,
@@ -15516,6 +15535,7 @@ final class SessionCapabilities {
     Object? delete = acpUnset,
     Object? additionalDirectories = acpUnset,
     Object? systemPrompt = acpUnset,
+    Object? title = acpUnset,
     Object? resume = acpUnset,
     Object? close = acpUnset,
     Object? meta = acpUnset,
@@ -15533,6 +15553,9 @@ final class SessionCapabilities {
     systemPrompt: identical(systemPrompt, acpUnset)
         ? this.systemPrompt
         : systemPrompt as SessionSystemPromptCapabilities?,
+    title: identical(title, acpUnset)
+        ? this.title
+        : title as SessionTitleCapabilities?,
     resume: identical(resume, acpUnset)
         ? this.resume
         : resume as SessionResumeCapabilities?,
@@ -15554,6 +15577,7 @@ final class SessionCapabilities {
             additionalDirectories,
           ) &&
           AcpJson.deepEquals(other.systemPrompt, systemPrompt) &&
+          AcpJson.deepEquals(other.title, title) &&
           AcpJson.deepEquals(other.resume, resume) &&
           AcpJson.deepEquals(other.close, close) &&
           AcpJson.deepEquals(other.meta, meta) &&
@@ -15565,6 +15589,7 @@ final class SessionCapabilities {
     AcpJson.deepHash(delete),
     AcpJson.deepHash(additionalDirectories),
     AcpJson.deepHash(systemPrompt),
+    AcpJson.deepHash(title),
     AcpJson.deepHash(resume),
     AcpJson.deepHash(close),
     AcpJson.deepHash(meta),
@@ -15573,7 +15598,7 @@ final class SessionCapabilities {
 
   @override
   String toString() =>
-      'SessionCapabilities(list: $list, delete: $delete, additionalDirectories: $additionalDirectories, systemPrompt: $systemPrompt, resume: $resume, close: $close, meta: $meta)';
+      'SessionCapabilities(list: $list, delete: $delete, additionalDirectories: $additionalDirectories, systemPrompt: $systemPrompt, title: $title, resume: $resume, close: $close, meta: $meta)';
 }
 
 /// Capabilities for the `session/close` method.
@@ -18154,6 +18179,77 @@ final class SessionSystemPromptOverrideCapabilities {
   String toString() => 'SessionSystemPromptOverrideCapabilities(meta: $meta)';
 }
 
+/// Capabilities for the `session/set_title` method.
+///
+/// Supplying `{}` means Clients can set session titles.
+///
+/// See protocol docs: [Checking support](https://agentclientprotocol.com/protocol/v1/session-titles#checking-support)
+final class SessionTitleCapabilities {
+  const SessionTitleCapabilities({
+    this.meta,
+    this.extra = const <String, Object?>{},
+  });
+
+  factory SessionTitleCapabilities.fromJson(
+    Object? json, [
+    String path = r'$',
+  ]) => _fromMap(AcpJson.expectMap(json, path), path);
+
+  static SessionTitleCapabilities _fromMap(
+    Map<String, Object?> map,
+    String path, [
+    Set<String> extraIgnore = const <String>{},
+  ]) => SessionTitleCapabilities(
+    meta: AcpJson.readOptional<Map<String, Object?>>(
+      map,
+      '_meta',
+      AcpJson.expectMap,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    extra: AcpJson.extractExtra(map, _knownKeys, extraIgnore),
+  );
+
+  static const Set<String> _knownKeys = <String>{'_meta'};
+
+  /// The _meta property is reserved by ACP to allow clients and agents to attach additional
+  /// metadata to their interactions. Implementations MUST NOT make assumptions about values at
+  /// these keys.
+  ///
+  /// See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility)
+  final Map<String, Object?>? meta;
+
+  /// Unrecognized JSON properties preserved for forward compatibility.
+  final Map<String, Object?> extra;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    if (meta != null) '_meta': meta!,
+  };
+
+  SessionTitleCapabilities copyWith({
+    Object? meta = acpUnset,
+    Map<String, Object?>? extra,
+  }) => SessionTitleCapabilities(
+    meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
+    extra: extra ?? this.extra,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SessionTitleCapabilities &&
+          AcpJson.deepEquals(other.meta, meta) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode =>
+      Object.hash(AcpJson.deepHash(meta), AcpJson.deepHash(extra));
+
+  @override
+  String toString() => 'SessionTitleCapabilities(meta: $meta)';
+}
+
 /// Different types of updates that can be sent during session processing.
 ///
 /// These updates provide real-time feedback about the agent's progress.
@@ -19748,6 +19844,207 @@ final class SetSessionModeResponse {
 
   @override
   String toString() => 'SetSessionModeResponse(meta: $meta)';
+}
+
+/// Request parameters for setting the title of a session.
+///
+/// Only available if the Agent supports the `sessionCapabilities.title` capability.
+///
+/// The session does not need to be active on the connection, so Clients can rename sessions
+/// they found through `session/list`. A session that does not exist gets `-32002`.
+///
+/// The Agent responds once it has stored the title. After that, the Agent SHOULD NOT
+/// replace the title with one it generates.
+///
+/// See protocol docs: [Setting a title](https://agentclientprotocol.com/protocol/v1/session-titles#setting-a-title)
+final class SetSessionTitleRequest {
+  const SetSessionTitleRequest({
+    required this.sessionId,
+    required this.title,
+    this.meta,
+    this.extra = const <String, Object?>{},
+  });
+
+  factory SetSessionTitleRequest.fromJson(Object? json, [String path = r'$']) =>
+      _fromMap(AcpJson.expectMap(json, path), path);
+
+  static SetSessionTitleRequest _fromMap(
+    Map<String, Object?> map,
+    String path, [
+    Set<String> extraIgnore = const <String>{},
+  ]) => SetSessionTitleRequest(
+    sessionId: AcpJson.readRequired<SessionId>(
+      map,
+      'sessionId',
+      AcpJson.expectString,
+      parentPath: path,
+    ),
+    title: AcpJson.readRequired<String>(
+      map,
+      'title',
+      AcpJson.expectString,
+      parentPath: path,
+    ),
+    meta: AcpJson.readOptional<Map<String, Object?>>(
+      map,
+      '_meta',
+      AcpJson.expectMap,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    extra: AcpJson.extractExtra(map, _knownKeys, extraIgnore),
+  );
+
+  static const Set<String> _knownKeys = <String>{'sessionId', 'title', '_meta'};
+
+  /// The ID of the session to rename.
+  final SessionId sessionId;
+
+  /// The new title for the session.
+  ///
+  /// Required and non-null. The Agent MAY normalize the title before storing it, for
+  /// example by trimming whitespace or truncating it. A title the Agent doesn't accept,
+  /// including one that is empty after normalization, gets `-32602`.
+  final String title;
+
+  /// The _meta property is reserved by ACP to allow clients and agents to attach additional
+  /// metadata to their interactions. Implementations MUST NOT make assumptions about values at
+  /// these keys.
+  ///
+  /// See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility)
+  final Map<String, Object?>? meta;
+
+  /// Unrecognized JSON properties preserved for forward compatibility.
+  final Map<String, Object?> extra;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    'sessionId': sessionId,
+    'title': title,
+    if (meta != null) '_meta': meta!,
+  };
+
+  SetSessionTitleRequest copyWith({
+    SessionId? sessionId,
+    String? title,
+    Object? meta = acpUnset,
+    Map<String, Object?>? extra,
+  }) => SetSessionTitleRequest(
+    sessionId: sessionId ?? this.sessionId,
+    title: title ?? this.title,
+    meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
+    extra: extra ?? this.extra,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SetSessionTitleRequest &&
+          AcpJson.deepEquals(other.sessionId, sessionId) &&
+          AcpJson.deepEquals(other.title, title) &&
+          AcpJson.deepEquals(other.meta, meta) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode => Object.hash(
+    AcpJson.deepHash(sessionId),
+    AcpJson.deepHash(title),
+    AcpJson.deepHash(meta),
+    AcpJson.deepHash(extra),
+  );
+
+  @override
+  String toString() =>
+      'SetSessionTitleRequest(sessionId: $sessionId, title: $title, meta: $meta)';
+}
+
+/// Response from setting the title of a session.
+///
+/// See protocol docs: [Setting a title](https://agentclientprotocol.com/protocol/v1/session-titles#setting-a-title)
+final class SetSessionTitleResponse {
+  const SetSessionTitleResponse({
+    required this.title,
+    this.meta,
+    this.extra = const <String, Object?>{},
+  });
+
+  factory SetSessionTitleResponse.fromJson(
+    Object? json, [
+    String path = r'$',
+  ]) => _fromMap(AcpJson.expectMap(json, path), path);
+
+  static SetSessionTitleResponse _fromMap(
+    Map<String, Object?> map,
+    String path, [
+    Set<String> extraIgnore = const <String>{},
+  ]) => SetSessionTitleResponse(
+    title: AcpJson.readRequired<String>(
+      map,
+      'title',
+      AcpJson.expectString,
+      parentPath: path,
+    ),
+    meta: AcpJson.readOptional<Map<String, Object?>>(
+      map,
+      '_meta',
+      AcpJson.expectMap,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    extra: AcpJson.extractExtra(map, _knownKeys, extraIgnore),
+  );
+
+  static const Set<String> _knownKeys = <String>{'title', '_meta'};
+
+  /// The title the Agent stored.
+  ///
+  /// It differs from the requested title if the Agent normalized it. Clients SHOULD
+  /// display this value rather than the one they sent.
+  final String title;
+
+  /// The _meta property is reserved by ACP to allow clients and agents to attach additional
+  /// metadata to their interactions. Implementations MUST NOT make assumptions about values at
+  /// these keys.
+  ///
+  /// See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility)
+  final Map<String, Object?>? meta;
+
+  /// Unrecognized JSON properties preserved for forward compatibility.
+  final Map<String, Object?> extra;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    'title': title,
+    if (meta != null) '_meta': meta!,
+  };
+
+  SetSessionTitleResponse copyWith({
+    String? title,
+    Object? meta = acpUnset,
+    Map<String, Object?>? extra,
+  }) => SetSessionTitleResponse(
+    title: title ?? this.title,
+    meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
+    extra: extra ?? this.extra,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SetSessionTitleResponse &&
+          AcpJson.deepEquals(other.title, title) &&
+          AcpJson.deepEquals(other.meta, meta) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode => Object.hash(
+    AcpJson.deepHash(title),
+    AcpJson.deepHash(meta),
+    AcpJson.deepHash(extra),
+  );
+
+  @override
+  String toString() => 'SetSessionTitleResponse(title: $title, meta: $meta)';
 }
 
 /// Current foreground-work state of a reusable child session.

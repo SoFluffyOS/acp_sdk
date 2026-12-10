@@ -1,8 +1,8 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: agentclientprotocol/agent-client-protocol @ schema-v1.36.1 (unstable)
+// Source: agentclientprotocol/agent-client-protocol @ schema-v1.37.0 (unstable)
 
 /// Agent Client Protocol (ACP) SDK entrypoint for track `v1_unstable`
-/// (schema-v1.36.1, unstable).
+/// (schema-v1.37.0, unstable).
 library;
 
 export 'runtime.dart';

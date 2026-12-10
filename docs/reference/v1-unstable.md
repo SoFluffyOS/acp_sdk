@@ -4,7 +4,7 @@ order: 3
 
 # ACP V1 Unstable Reference
 
-Generated from `agentclientprotocol/agent-client-protocol` release `schema-v1.36.1` (unstable channel, wire protocol `v1`).
+Generated from `agentclientprotocol/agent-client-protocol` release `schema-v1.37.0` (unstable channel, wire protocol `v1`).
 
 ```dart
 import 'package:acp_sdk/v1_unstable.dart';
@@ -13,7 +13,7 @@ import 'package:acp_sdk/v1_unstable.dart';
 ## Track Metadata
 
 - **Track ID:** `v1_unstable`
-- **Upstream tag:** `schema-v1.36.1`
+- **Upstream tag:** `schema-v1.37.0`
 - **Protocol version:** `1`
 - **Schema definitions:** `282`
 - **RPC methods:** `42`
@@ -90,7 +90,7 @@ Generated as zero-cost Dart `extension type const` wrappers. Unknown wire values
 | `CompactionStatus` | `in_progress`, `completed`, `failed`, `cancelled` | Lifecycle state of a context compaction. |
 | `CursorAnchorPosition` | `before`, `after` | **UNSTABLE** |
 | `ElicitationSchemaType` | `object` | Type discriminator for elicitation schemas. |
-| `ErrorCode` | `-32700`, `-32600`, `-32601`, `-32602`, `-32603`, `-32800`, `-32000`, `-32002`, … (9 total) | Predefined error codes for common JSON-RPC and ACP-specific errors. |
+| `ErrorCode` | `-32700`, `-32600`, `-32601`, `-32602`, `-32603`, `-32800`, `-32000`, `-32002`, … (10 total) | Predefined error codes for common JSON-RPC and ACP-specific errors. |
 | `LlmProtocol` | `anthropic`, `openai`, `azure`, `vertex`, `bedrock` | **UNSTABLE** |
 | `NoticeSeverity` | `info`, `warning`, `error` | Severity hint for a session notice. |
 | `PermissionOptionKind` | `allow_once`, `allow_always`, `reject_once`, `reject_always` | The type of permission option being presented to the user. |
@@ -319,14 +319,14 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `SessionSystemPromptCapabilities` | 0 | 2 | Capabilities for client-provided system prompts. |
 | `SessionSystemPromptModeCapabilities` | 0 | 2 | System prompt delivery modes the agent supports in addition to `append`. |
 | `SessionSystemPromptOverrideCapabilities` | 0 | 1 | Capabilities for the `override` system prompt mode. |
-| `SessionTitleCapabilities` | 0 | 1 | **UNSTABLE** |
+| `SessionTitleCapabilities` | 0 | 1 | Capabilities for the `session/set_title` method. |
 | `SetProviderRequest` | 3 | 5 | **UNSTABLE** |
 | `SetProviderResponse` | 0 | 1 | **UNSTABLE** |
 | `SetSessionConfigOptionResponse` | 1 | 2 | Response to `session/set_config_option` method. |
 | `SetSessionModeRequest` | 2 | 3 | Request parameters for setting a session mode. |
 | `SetSessionModeResponse` | 0 | 1 | Response to `session/set_mode` method. |
-| `SetSessionTitleRequest` | 2 | 3 | **UNSTABLE** |
-| `SetSessionTitleResponse` | 1 | 2 | **UNSTABLE** |
+| `SetSessionTitleRequest` | 2 | 3 | Request parameters for setting the title of a session. |
+| `SetSessionTitleResponse` | 1 | 2 | Response from setting the title of a session. |
 | `StringMultiSelectItems` | 1 | 2 | String item schema for multi-select enum properties. |
 | `StringPropertySchema` | 0 | 10 | Schema for string properties in an elicitation form. |
 | `SubagentCapabilities` | 0 | 1 | Capability marker for exposing reusable child sessions as restricted ACP sessions. |

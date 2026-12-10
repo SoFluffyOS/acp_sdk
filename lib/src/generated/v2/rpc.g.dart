@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: agentclientprotocol/agent-client-protocol @ schema-v2.0.0-beta.5 (stable)
+// Source: agentclientprotocol/agent-client-protocol @ schema-v2.0.0-beta.6 (stable)
 // ignore_for_file: lines_longer_than_80_chars, unused_import
 
 library;
@@ -14,7 +14,7 @@ import 'schema.g.dart';
 /// Metadata describing the generated ACP schema track.
 abstract final class AcpTrackInfo {
   static const String trackId = 'v2';
-  static const String schemaTag = 'schema-v2.0.0-beta.5';
+  static const String schemaTag = 'schema-v2.0.0-beta.6';
   static const String channel = 'stable';
   static const int protocolVersion = 2;
 }
@@ -29,6 +29,7 @@ abstract final class AcpAgentMethods {
   static const String sessionCancel = 'session/cancel';
   static const String sessionList = 'session/list';
   static const String sessionDelete = 'session/delete';
+  static const String sessionSetTitle = 'session/set_title';
   static const String sessionResume = 'session/resume';
   static const String sessionClose = 'session/close';
   static const String toolCallCancel = 'tool_call/cancel';
@@ -205,6 +206,19 @@ final class AcpAgentClient {
     cancelToken: cancelToken,
   );
 
+  /// Sends `session/set_title` request.
+  Future<SetSessionTitleResponse> sessionSetTitle(
+    SetSessionTitleRequest params, {
+    Duration? timeout,
+    AcpCancelToken? cancelToken,
+  }) => connection.sendRequest<SetSessionTitleResponse>(
+    'session/set_title',
+    params.toJson(),
+    (raw) => SetSessionTitleResponse.fromJson(raw, r'$.result'),
+    timeout: timeout,
+    cancelToken: cancelToken,
+  );
+
   /// Sends `terminal/cancel` request.
   Future<CancelTerminalResponse> terminalCancel(
     CancelTerminalRequest params, {
@@ -351,6 +365,12 @@ abstract mixin class AcpAgentHandler {
     AcpRequestContext context,
   ) => throw AcpRpcException.methodNotFound('session/set_config_option');
 
+  /// Handles incoming `session/set_title` request.
+  FutureOr<SetSessionTitleResponse> sessionSetTitle(
+    SetSessionTitleRequest params,
+    AcpRequestContext context,
+  ) => throw AcpRpcException.methodNotFound('session/set_title');
+
   /// Handles incoming `terminal/cancel` request.
   FutureOr<CancelTerminalResponse> terminalCancel(
     CancelTerminalRequest params,
@@ -419,6 +439,11 @@ void registerAgentHandler(AcpConnection connection, AcpAgentHandler handler) {
   connection.onRequest('session/set_config_option', (raw, ctx) async {
     final req = SetSessionConfigOptionRequest.fromJson(raw, r'$.params');
     final response = await handler.sessionSetConfigOption(req, ctx);
+    return response.toJson();
+  });
+  connection.onRequest('session/set_title', (raw, ctx) async {
+    final req = SetSessionTitleRequest.fromJson(raw, r'$.params');
+    final response = await handler.sessionSetTitle(req, ctx);
     return response.toJson();
   });
   connection.onRequest('terminal/cancel', (raw, ctx) async {
