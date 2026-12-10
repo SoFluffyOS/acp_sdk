@@ -5,6 +5,7 @@ abstract final class SiteLinks {
   static const String quickstart = '/docs/getting-started/quickstart';
   static const String reference = '/docs/reference';
   static const String repo = 'https://github.com/SoFluffyOS/acp_sdk';
+  static const String pubDev = 'https://pub.dev/packages/acp_sdk';
   static const String sofluffy = 'https://sofluffy.io';
   static const String sofluffyGithub = 'https://github.com/SoFluffyOS';
   static const String upstream =

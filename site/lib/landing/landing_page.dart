@@ -1,3 +1,4 @@
+import 'package:acp_sdk_docs/landing/code_highlight.dart';
 import 'package:acp_sdk_docs/landing/generated_tracks.g.dart';
 import 'package:acp_sdk_docs/landing/site_head.dart';
 import 'package:acp_sdk_docs/landing/site_links.dart';
@@ -6,9 +7,8 @@ import 'package:jaspr/server.dart';
 
 /// Static landing page at `/`.
 ///
-/// Quiet, typographic layout styled in the Agent Client Protocol palette
-/// (`Lora` headings, `Public Sans` body, `#F8F8F6` / `#12141A` surfaces,
-/// `#0084D1` / `#00BCFF` accent) with tonal elevation and no box borders.
+/// Quiet, balanced two-column hero + tracks + concise highlights styled in the
+/// Agent Client Protocol palette (`Lora` + `Public Sans` + `JetBrains Mono`).
 class LandingPage extends StatelessComponent {
   const LandingPage({super.key});
 
@@ -36,7 +36,6 @@ class LandingPage extends StatelessComponent {
         main_(id: 'main', [
           _buildHero(),
           _buildTracksSection(totalDefs),
-          _buildCodeSection(),
           _buildDetailsSection(),
         ]),
         _buildFooter(),
@@ -60,110 +59,79 @@ class LandingPage extends StatelessComponent {
   ]);
 
   Component _buildHero() => section(classes: 'hero', [
-    div(classes: 'wrap hero-inner', [
-      h1([
-        const Component.text('Agent Client Protocol for '),
-        span(classes: 'accent', [const Component.text('Dart')]),
-      ]),
-      const p(classes: 'lead', [
-        Component.text(
-          'A Dart 3 SDK generated directly from the official ACP schemas — '
-          'tracking v1 and v2 automatically, with no runtime dependencies.',
-        ),
-      ]),
-      div(classes: 'hero-actions', [
-        const a(classes: 'btn btn-primary', href: SiteLinks.quickstart, [
-          Component.text('Get started'),
+    div(classes: 'wrap hero-grid', [
+      div(classes: 'hero-copy', [
+        h1([
+          const Component.text('Agent Client Protocol for '),
+          span(classes: 'accent', [const Component.text('Dart')]),
         ]),
-        const a(classes: 'btn btn-subtle', href: SiteLinks.reference, [
-          Component.text('Schema reference'),
-        ]),
-      ]),
-      pre(classes: 'install-line', [
-        code([const Component.text('dart pub add acp_sdk')]),
-      ]),
-    ]),
-  ]);
-
-  Component _buildTracksSection(
-    int totalDefs,
-  ) => section(id: 'tracks', classes: 'band', [
-    div(classes: 'wrap', [
-      div(classes: 'section-head', [
-        h2([const Component.text('Schema tracks')]),
-        p([
+        const p(classes: 'lead', [
           Component.text(
-            'Synced from $upstreamRepository across ${syncedTracks.length} '
-            'channels ($totalDefs definitions). Import only the track you use.',
+            'Generated directly from official ACP schemas across v1 and v2. '
+            'No runtime dependencies.',
           ),
         ]),
-      ]),
-      div(classes: 'tracks-grid', [
-        for (final t in syncedTracks)
-          a(href: t.docsHref, classes: 'track-tile', [
-            div(classes: 'track-top', [
-              strong([Component.text(t.label)]),
-              span(classes: 'track-version', [Component.text(t.tag)]),
-            ]),
-            code(classes: 'track-import', [
-              Component.text("import '${t.importUri}';"),
-            ]),
-            span(classes: 'track-meta', [
-              Component.text(
-                'Protocol v${t.protocolVersion} · '
-                '${t.definitionCount} defs · '
-                '${t.methodCount} methods',
-              ),
-            ]),
+        div(classes: 'hero-actions', [
+          const a(classes: 'btn btn-primary', href: SiteLinks.quickstart, [
+            Component.text('Get started'),
           ]),
-      ]),
-    ]),
-  ]);
-
-  Component _buildCodeSection() => section(classes: 'section', [
-    div(classes: 'wrap code-split', [
-      div(classes: 'code-copy', [
-        h2([const Component.text('Typed models that accept unknown values')]),
-        const p([
-          Component.text(
-            'Discriminated unions compile to Dart 3 sealed classes with an '
-            'Unknown fallback. Unrecognized enum strings and extra JSON keys '
-            'round-trip intact instead of throwing.',
-          ),
+          const a(classes: 'btn btn-subtle', href: SiteLinks.reference, [
+            Component.text('Schema reference'),
+          ]),
         ]),
-        div(classes: 'text-links', [
+        pre(classes: 'install-line', [
+          highlightedShell('dart pub add acp_sdk'),
+        ]),
+      ]),
+      div(classes: 'hero-code', [
+        pre(classes: 'code-block', [highlightedDart(_heroSnippet)]),
+        div(classes: 'code-links', [
           const a(href: '/docs/guides/safe-parsing', [
             Component.text('Safe parsing →'),
           ]),
           const a(href: '/docs/guides/transports', [
-            Component.text('Transports & cancellation →'),
+            Component.text('Transports →'),
           ]),
-        ]),
-      ]),
-      pre(classes: 'code-block', [
-        code([
-          const Component.text('''import 'package:acp_sdk/v1.dart';
-
-void handleUpdate(SessionUpdate update) {
-  switch (update) {
-    case SessionUpdateAgentMessageChunk(:final value):
-      if (value.content case ContentBlockText(:final value)) {
-        stdout.write(value.text);
-      }
-    case SessionUpdateToolCallUpdate(:final value):
-      print('\${value.toolCallId}: \${value.status?.value}');
-    case SessionUpdateUnknown(:final discriminator, :final rawJson):
-      print('Unknown update \$discriminator: \$rawJson');
-    default:
-      break;
-  }
-}'''),
         ]),
       ]),
     ]),
   ]);
 
-  Component _buildDetailsSection() => section(classes: 'band', [
+  Component _buildTracksSection(int totalDefs) =>
+      section(id: 'tracks', classes: 'band', [
+        div(classes: 'wrap', [
+          div(classes: 'section-head', [
+            h2([const Component.text('Schema tracks')]),
+            p([
+              Component.text(
+                'Synced from $upstreamRepository across ${syncedTracks.length} '
+                'channels ($totalDefs definitions). Import only what you use.',
+              ),
+            ]),
+          ]),
+          div(classes: 'tracks-grid', [
+            for (final t in syncedTracks)
+              a(href: t.docsHref, classes: 'track-tile', [
+                div(classes: 'track-top', [
+                  strong([Component.text(t.label)]),
+                  span(classes: 'track-version', [Component.text(t.tag)]),
+                ]),
+                pre(classes: 'track-import', [
+                  highlightedDart("import '${t.importUri}';"),
+                ]),
+                span(classes: 'track-meta', [
+                  Component.text(
+                    'Protocol v${t.protocolVersion} · '
+                    '${t.definitionCount} defs · '
+                    '${t.methodCount} methods',
+                  ),
+                ]),
+              ]),
+          ]),
+        ]),
+      ]);
+
+  Component _buildDetailsSection() => section(classes: 'section', [
     div(classes: 'wrap', [
       div(classes: 'section-head', [
         h2([const Component.text('How it is built')]),
@@ -191,10 +159,10 @@ void handleUpdate(SessionUpdate update) {
         ('llms.txt', SiteLinks.llmsTxt),
       ]),
       _footerCol('Open source', const [
+        ('acp_sdk on pub.dev', SiteLinks.pubDev),
         ('acp_sdk on GitHub', SiteLinks.repo),
         ('SoFluffyOS GitHub', SiteLinks.sofluffyGithub),
         ('ACP Specification', SiteLinks.acpSite),
-        ('Upstream schemas', SiteLinks.upstream),
       ]),
       _footerCol('SoFluffy', const [
         ('sofluffy.io', SiteLinks.sofluffy),
@@ -227,41 +195,47 @@ void handleUpdate(SessionUpdate update) {
   );
 }
 
+const _heroSnippet = '''import 'package:acp_sdk/v1.dart';
+
+void handleUpdate(SessionUpdate update) {
+  switch (update) {
+    case SessionUpdateAgentMessageChunk(:final value):
+      if (value.content case ContentBlockText(:final value)) {
+        stdout.write(value.text);
+      }
+    case SessionUpdateToolCallUpdate(:final value):
+      print('\${value.toolCallId}: \${value.status?.value}');
+    case SessionUpdateUnknown(:final discriminator):
+      // Never crashes on newer protocol variants
+      print('Unknown update: \$discriminator');
+    default:
+      break;
+  }
+}''';
+
 const _details = <({String title, String body})>[
   (
-    title: 'No runtime dependencies',
-    body:
-        'Pure Dart SDK. runtime.dart avoids dart:io so the core works on '
-        'VM, Flutter, Web, and WASM without build_runner or package conflicts.',
+    title: 'Zero dependencies',
+    body: 'Pure Dart stdlib. Works on VM, Flutter, Web, and WASM.',
   ),
   (
-    title: 'Follows every schema track',
-    body:
-        'GitHub Actions syncs every official schema-v* release into isolated '
-        'libraries for v1, v1 unstable, v2, and v2 unstable.',
+    title: 'Always in sync',
+    body: 'Tracks v1, v2, and unstable releases automatically every 6 hours.',
   ),
   (
-    title: 'Respects ACP schema hints',
-    body:
-        'Generated parsers implement x-deserialize-default-on-error, '
-        'x-deserialize-default-on-null, and x-deserialize-skip-invalid-items.',
+    title: 'Tolerant parsing',
+    body: 'Honors x-deserialize-* hints, unknown variants, and extra keys.',
   ),
   (
-    title: 'Bounded stdio framing',
-    body:
-        'Single-pass NDJSON framing handles split UTF-8 chunks, caps single '
-        'line size, and passes stray stdout output to onProtocolNoise.',
+    title: 'Bounded stdio',
+    body: 'Caps NDJSON line size and isolates stray stdout noise.',
   ),
   (
     title: 'Non-breaking handlers',
-    body:
-        'AcpAgentHandler and AcpClientHandler provide default implementations '
-        'so newly added upstream methods do not break existing subclasses.',
+    body: 'Default handler methods keep subclasses compiling on updates.',
   ),
   (
-    title: 'Low allocation overhead',
-    body:
-        'Uses direct function tear-offs, zero-copy map decoding, Object.hash, '
-        'and automatic cancel-listener cleanup when requests finish.',
+    title: 'Low overhead',
+    body: 'Zero-copy map decoding, function tear-offs, and clean disposal.',
   ),
 ];
