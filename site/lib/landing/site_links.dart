@@ -1,5 +1,6 @@
 /// Shared URLs and asset paths for the landing page and docs layout.
 abstract final class SiteLinks {
+  static const String origin = 'https://agentclientprotocol.sofluffy.io';
   static const String docs = '/docs';
   static const String quickstart = '/docs/getting-started/quickstart';
   static const String reference = '/docs/reference';

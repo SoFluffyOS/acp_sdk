@@ -12,6 +12,7 @@ import 'package:jaspr/jaspr.dart';
 List<Component> siteHead({
   required String title,
   required String description,
+  String path = '/',
 }) => [
   meta(name: 'description', content: description),
   const meta(name: 'viewport', content: 'width=device-width, initial-scale=1'),
@@ -26,6 +27,7 @@ List<Component> siteHead({
     content: '#12141A',
     attributes: {'media': '(prefers-color-scheme: dark)'},
   ),
+  link(rel: 'canonical', href: '${SiteLinks.origin}$path'),
   const link(rel: 'icon', type: 'image/svg+xml', href: SiteLinks.logo),
   const link(rel: 'preconnect', href: 'https://fonts.googleapis.com'),
   const link(
@@ -43,5 +45,6 @@ List<Component> siteHead({
   const meta(attributes: {'property': 'og:site_name'}, content: 'acp_sdk'),
   meta(attributes: {'property': 'og:title'}, content: title),
   meta(attributes: {'property': 'og:description'}, content: description),
+  meta(attributes: {'property': 'og:url'}, content: '${SiteLinks.origin}$path'),
   const meta(name: 'twitter:card', content: 'summary'),
 ];

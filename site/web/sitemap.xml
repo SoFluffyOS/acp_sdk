@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://agentclientprotocol.sofluffy.io/</loc></url>
+  <url><loc>https://agentclientprotocol.sofluffy.io/docs</loc></url>
+  <url><loc>https://agentclientprotocol.sofluffy.io/docs/getting-started/installation</loc></url>
+  <url><loc>https://agentclientprotocol.sofluffy.io/docs/getting-started/quickstart</loc></url>
+  <url><loc>https://agentclientprotocol.sofluffy.io/docs/guides/transports</loc></url>
+  <url><loc>https://agentclientprotocol.sofluffy.io/docs/guides/safe-parsing</loc></url>
+  <url><loc>https://agentclientprotocol.sofluffy.io/docs/guides/schema-tracks</loc></url>
+  <url><loc>https://agentclientprotocol.sofluffy.io/docs/reference</loc></url>
+  <url><loc>https://agentclientprotocol.sofluffy.io/docs/reference/v1</loc></url>
+  <url><loc>https://agentclientprotocol.sofluffy.io/docs/reference/v1-unstable</loc></url>
+  <url><loc>https://agentclientprotocol.sofluffy.io/docs/reference/v2</loc></url>
+  <url><loc>https://agentclientprotocol.sofluffy.io/docs/reference/v2-unstable</loc></url>
+</urlset>

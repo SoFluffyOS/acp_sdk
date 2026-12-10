@@ -3,7 +3,7 @@
 
 /// Agent Client Protocol (ACP) Dart SDK.
 ///
-/// Re-exports the shared zero-dependency [runtime.dart] along with the default
+/// Re-exports the shared zero-dependency `runtime.dart` along with the default
 /// stable protocol track (`v1`, `schema-v1.36.1`).
 ///
 /// To target a specific protocol version or unstable features, import the

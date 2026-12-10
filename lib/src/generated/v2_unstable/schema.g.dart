@@ -11403,8 +11403,8 @@ final class Error {
   /// This may include debugging information or context-specific details.
   ///
   /// Omitted and `null` are equivalent and mean no additional data is provided. Some codes
-  /// define a shape: [`UnsupportedProtocolVersionErrorData`] for `-32022`, and
-  /// [`SessionNotFoundErrorData`] for `-32002` when a session is not found.
+  /// define a shape: `UnsupportedProtocolVersionErrorData` for `-32022`, and
+  /// `SessionNotFoundErrorData` for `-32002` when a session is not found.
   final ErrorData? data;
 
   /// Unrecognized JSON properties preserved for forward compatibility.
@@ -11486,10 +11486,10 @@ extension type const ErrorCode(int value) {
   static const ErrorCode resourceNotFound = ErrorCode(-32002);
 
   /// **Unsupported protocol version**: No protocol version supported by the Agent is at or below the requested version.
-  /// The error data is an [`UnsupportedProtocolVersionErrorData`].
+  /// The error data is an `UnsupportedProtocolVersionErrorData`.
   static const ErrorCode unsupportedProtocolVersion = ErrorCode(-32022);
 
-  /// **Quota exceeded**: A quota limit was reached. The error data is a [`QuotaExceededErrorData`].
+  /// **Quota exceeded**: A quota limit was reached. The error data is a `QuotaExceededErrorData`.
   ///
   /// **UNSTABLE**
   ///

@@ -9647,7 +9647,7 @@ extension type const ErrorCode(int value) {
   /// **Resource not found**: A given resource, such as a session or file, was not found.
   static const ErrorCode resourceNotFound = ErrorCode(-32002);
 
-  /// **Quota exceeded**: A quota limit was reached. The error data is a [`QuotaExceededErrorData`].
+  /// **Quota exceeded**: A quota limit was reached. The error data is a `QuotaExceededErrorData`.
   ///
   /// **UNSTABLE**
   ///

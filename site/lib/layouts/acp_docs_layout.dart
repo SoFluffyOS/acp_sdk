@@ -12,6 +12,11 @@ class AcpDocsLayout extends DocsLayout {
   @override
   Iterable<Component> buildHead(Page page) sync* {
     yield* super.buildHead(page);
+    yield dom.link(rel: 'canonical', href: '${SiteLinks.origin}${page.url}');
+    yield dom.meta(
+      attributes: {'property': 'og:url'},
+      content: '${SiteLinks.origin}${page.url}',
+    );
     yield const dom.link(
       rel: 'preconnect',
       href: 'https://fonts.googleapis.com',

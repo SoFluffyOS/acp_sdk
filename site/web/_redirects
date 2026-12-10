@@ -1,0 +1,5 @@
+# Cloudflare Pages redirects for trimmed folder routes
+/docs/getting-started    /docs/getting-started/installation  302
+/docs/getting-started/   /docs/getting-started/installation  302
+/docs/guides             /docs/guides/transports             302
+/docs/guides/            /docs/guides/transports             302

@@ -265,7 +265,7 @@ String _generateDefaultEntrypoint(_TrackVariant defaultVariant) {
 
 /// Agent Client Protocol (ACP) Dart SDK.
 ///
-/// Re-exports the shared zero-dependency [runtime.dart] along with the default
+/// Re-exports the shared zero-dependency `runtime.dart` along with the default
 /// stable protocol track (`${defaultVariant.id}`, `${defaultVariant.tag}`).
 ///
 /// To target a specific protocol version or unstable features, import the
@@ -3112,10 +3112,14 @@ void _emitDocComment(
   String indent = '',
 }) {
   if (description == null || description.trim().isEmpty) return;
-  final lines = description.trimRight().split('\n');
+  // Convert Rustdoc intra-doc link syntax `[`Symbol`]` (not followed by `(url)`)
+  // to plain code spans so `dart doc` emits zero unresolved reference warnings.
+  final normalized = description.replaceAllMapped(
+    RegExp(r'\[`([^`]+)`\](?!\()'),
+    (m) => '`${m.group(1)}`',
+  );
+  final lines = normalized.trimRight().split('\n');
   for (final line in lines) {
-    // Escape doc comment reference brackets that don't resolve to Dart symbols?
-    // Keep markdown readable; analyzer does not error on markdown links.
     final trimmed = line.trimRight();
     if (trimmed.isEmpty) {
       buf.writeln('$indent///');

@@ -32,7 +32,9 @@ void main() {
   if (!llmsFile.existsSync()) {
     problems.add('site/web/llms.txt is missing');
   } else {
-    final routePattern = RegExp(r'\]\(/docs([^)#]*)\)');
+    final routePattern = RegExp(
+      r'\]\((?:https://agentclientprotocol\.sofluffy\.io)?/docs([^)#]*)\)',
+    );
     for (final match in routePattern.allMatches(llmsFile.readAsStringSync())) {
       final sub = match.group(1) ?? '';
       final pagePath = sub.isEmpty ? 'index' : sub.substring(1);
@@ -43,6 +45,13 @@ void main() {
         problems.add('site/web/llms.txt: missing page (/docs$sub)');
       }
     }
+  }
+
+  final sitemapFile = File(
+    p.join(Directory.current.path, 'web', 'sitemap.xml'),
+  );
+  if (!sitemapFile.existsSync()) {
+    problems.add('site/web/sitemap.xml is missing');
   }
 
   if (problems.isEmpty) {

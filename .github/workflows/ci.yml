@@ -28,13 +28,19 @@ jobs:
         run: dart run tool/generate_docs.dart --check
 
       - name: Verify formatting
-        run: dart format --output=none --set-exit-if-changed lib test tool
+        run: dart format --output=none --set-exit-if-changed lib test example tool
 
       - name: Analyze SDK
         run: dart analyze --fatal-infos
 
+      - name: Run example
+        run: dart run example/acp_sdk_example.dart
+
       - name: Run SDK tests
         run: dart test -r expanded
+
+      - name: Verify pub.dev package readiness
+        run: dart pub publish --dry-run
 
   site:
     runs-on: ubuntu-latest

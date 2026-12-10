@@ -81,6 +81,7 @@ Future<void> main(List<String> args) async {
   outputs['site/lib/landing/generated_tracks.g.dart'] =
       _renderLandingTracksDart(variants, repo);
   outputs['site/web/llms.txt'] = _renderLlmsTxt(variants);
+  outputs['site/web/sitemap.xml'] = _renderSitemapXml(variants);
 
   if (checkOnly) {
     var drifted = false;
@@ -496,6 +497,8 @@ String _renderLandingTracksDart(List<_DocVariant> variants, String repo) {
   return buf.toString();
 }
 
+const String _siteOrigin = 'https://agentclientprotocol.sofluffy.io';
+
 String _renderLlmsTxt(List<_DocVariant> variants) {
   final buf = StringBuffer();
   buf.writeln('# acp_sdk');
@@ -508,33 +511,58 @@ String _renderLlmsTxt(List<_DocVariant> variants) {
   buf.writeln();
   buf.writeln('## Guides');
   buf.writeln();
-  buf.writeln('- [Overview](/docs): Package architecture and core principles');
   buf.writeln(
-    '- [Installation](/docs/getting-started/installation): Add acp_sdk and choose a track',
+    '- [Overview]($_siteOrigin/docs): Package architecture and core principles',
   );
   buf.writeln(
-    '- [Quick Start](/docs/getting-started/quickstart): Build a bidirectional ACP client and agent',
+    '- [Installation]($_siteOrigin/docs/getting-started/installation): Add acp_sdk and choose a track',
   );
   buf.writeln(
-    '- [Transports & Connections](/docs/guides/transports): Bounded NDJSON stdio, memory transport, cancellation',
+    '- [Quick Start]($_siteOrigin/docs/getting-started/quickstart): Build a bidirectional ACP client and agent',
   );
   buf.writeln(
-    '- [Safe Parsing & Performance](/docs/guides/safe-parsing): Forward compatibility, x-deserialize hints, zero-copy fast paths',
+    '- [Transports & Connections]($_siteOrigin/docs/guides/transports): Bounded NDJSON stdio, memory transport, cancellation',
   );
   buf.writeln(
-    '- [Schema Tracks & CI Sync](/docs/guides/schema-tracks): Multi-track entrypoints and GitHub Actions automation',
+    '- [Safe Parsing & Performance]($_siteOrigin/docs/guides/safe-parsing): Forward compatibility, x-deserialize hints, zero-copy fast paths',
+  );
+  buf.writeln(
+    '- [Schema Tracks & CI Sync]($_siteOrigin/docs/guides/schema-tracks): Multi-track entrypoints and GitHub Actions automation',
   );
   buf.writeln();
   buf.writeln('## Auto-Generated Schema & RPC References');
   buf.writeln();
   buf.writeln(
-    '- [Reference Overview](/docs/reference): Summary of all synced schema tracks',
+    '- [Reference Overview]($_siteOrigin/docs/reference): Summary of all synced schema tracks',
   );
   for (final v in variants) {
     buf.writeln(
-      '- [${v.title}](/docs/reference/${v.slug}): `${v.tag}` '
+      '- [${v.title}]($_siteOrigin/docs/reference/${v.slug}): `${v.tag}` '
       '(${v.defs.length} definitions, ${v.totalMethods} RPC methods)',
     );
   }
+  return buf.toString();
+}
+
+String _renderSitemapXml(List<_DocVariant> variants) {
+  final routes = <String>[
+    '/',
+    '/docs',
+    '/docs/getting-started/installation',
+    '/docs/getting-started/quickstart',
+    '/docs/guides/transports',
+    '/docs/guides/safe-parsing',
+    '/docs/guides/schema-tracks',
+    '/docs/reference',
+    for (final v in variants) '/docs/reference/${v.slug}',
+  ];
+  final buf = StringBuffer();
+  buf.writeln('<?xml version="1.0" encoding="UTF-8"?>');
+  buf.writeln('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+  for (final route in routes) {
+    final loc = route == '/' ? '$_siteOrigin/' : '$_siteOrigin$route';
+    buf.writeln('  <url><loc>$loc</loc></url>');
+  }
+  buf.writeln('</urlset>');
   return buf.toString();
 }

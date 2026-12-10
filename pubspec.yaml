@@ -1,12 +1,18 @@
 name: acp_sdk
 description: >-
-  Auto-generated, zero-dependency Dart SDK for the Agent Client Protocol (ACP)
-  tracking all official schema tracks (v1, v1 unstable, v2, v2 unstable) with
-  forward-compatible, fault-tolerant JSON parsing and bidirectional JSON-RPC 2.0
-  transports.
+  Zero-dependency, auto-generated Dart 3 SDK for the Agent Client Protocol (ACP)
+  tracking all v1 and v2 schema tracks with fault-tolerant parsing and JSON-RPC 2.0.
 version: 0.1.0
+homepage: https://agentclientprotocol.sofluffy.io
 repository: https://github.com/simonpham/acp_sdk
-homepage: https://github.com/simonpham/acp_sdk
+issue_tracker: https://github.com/simonpham/acp_sdk/issues
+documentation: https://agentclientprotocol.sofluffy.io/docs
+topics:
+  - acp
+  - ai
+  - agent
+  - json-rpc
+  - protocol
 
 environment:
   sdk: ^3.8.0
