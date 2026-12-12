@@ -4,7 +4,7 @@ order: 5
 
 # ACP V2 Unstable Reference
 
-Generated from `agentclientprotocol/agent-client-protocol` release `schema-v2.0.0-beta.6` (unstable channel, wire protocol `v2`).
+Generated from `agentclientprotocol/agent-client-protocol` release `schema-v2.0.0-beta.7` (unstable channel, wire protocol `v2`).
 
 ```dart
 import 'package:acp_sdk/v2_unstable.dart';
@@ -13,10 +13,10 @@ import 'package:acp_sdk/v2_unstable.dart';
 ## Track Metadata
 
 - **Track ID:** `v2_unstable`
-- **Upstream tag:** `schema-v2.0.0-beta.6`
+- **Upstream tag:** `schema-v2.0.0-beta.7`
 - **Protocol version:** `2`
-- **Schema definitions:** `301`
-- **RPC methods:** `35`
+- **Schema definitions:** `306`
+- **RPC methods:** `36`
 
 ## Agent Methods (`AcpAgentClient` / `AcpAgentHandler`)
 
@@ -35,6 +35,7 @@ import 'package:acp_sdk/v2_unstable.dart';
 | `session_list` | `session/list` |
 | `session_delete` | `session/delete` |
 | `session_fork` | `session/fork` |
+| `session_rewind` | `session/rewind` |
 | `session_archive` | `session/archive` |
 | `session_unarchive` | `session/unarchive` |
 | `session_status` | `session/status` |
@@ -139,12 +140,12 @@ Generated as Dart 3 `sealed class` hierarchies with a forward-compatible `*Unkno
 | `RequestPermissionSubject` | 3 | The operation requiring permission. |
 | `SessionConfigOption` | 3 | A session configuration option selector and its current state. |
 | `SessionConfigSelectOptions` | 2 | Possible values for a session configuration option. |
-| `SessionUpdate` | 27 | Different types of updates that can be sent while a session exists. |
+| `SessionUpdate` | 28 | Different types of updates that can be sent while a session exists. |
 | `SetSessionConfigOptionRequest` | 3 | Request parameters for setting a session configuration option. |
 | `StateUpdate` | 5 | A snapshot of the session's aggregate foreground activity. |
 | `ToolCallContent` | 5 | Content produced by a tool call. |
 
-## Data Models (215)
+## Data Models (220)
 
 Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x-deserialize-*` schema hints.
 
@@ -184,7 +185,7 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `ClientCapabilities` | 0 | 4 | Capabilities supported by the Client. |
 | `ClientNotification` | 1 | 2 | A JSON-RPC notification object. |
 | `ClientRequest` | 2 | 3 | A JSON-RPC request object. |
-| `ClientSessionCapabilities` | 0 | 3 | **UNSTABLE** |
+| `ClientSessionCapabilities` | 0 | 4 | **UNSTABLE** |
 | `CloseSessionRequest` | 1 | 2 | Request parameters for closing an active session. |
 | `CloseSessionResponse` | 0 | 1 | Response from closing a session. |
 | `Command` | 2 | 4 | A slash command the user can invoke by including it in a prompt. |
@@ -198,10 +199,11 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `Content` | 1 | 2 | Standard content block (text, images, resources). |
 | `ContentChunk` | 2 | 3 | A streamed item of message content. |
 | `Cost` | 2 | 3 | Cost information for a session. |
-| `CursorCapabilities` | 0 | 2 | **UNSTABLE** |
+| `CursorCapabilities` | 0 | 3 | **UNSTABLE** |
 | `CursorCompactionAnchor` | 2 | 3 | **UNSTABLE** |
 | `CursorForkCapabilities` | 0 | 1 | **UNSTABLE** |
 | `CursorMessageAnchor` | 2 | 3 | **UNSTABLE** |
+| `CursorRewindCapabilities` | 0 | 1 | **UNSTABLE** |
 | `CursorToolCallAnchor` | 2 | 3 | **UNSTABLE** |
 | `CursorUpdate` | 1 | 4 | **UNSTABLE** |
 | `DeleteSessionRequest` | 1 | 2 | Request parameters for deleting an existing session from `session/list`. |
@@ -286,7 +288,7 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `QuotaCapabilities` | 0 | 1 | **UNSTABLE** |
 | `QuotaExceededErrorData` | 0 | 4 | **UNSTABLE** |
 | `QuotaMeter` | 1 | 11 | **UNSTABLE** |
-| `QuotaPool` | 2 | 6 | **UNSTABLE** |
+| `QuotaPool` | 2 | 7 | **UNSTABLE** |
 | `QuotaStatusRequest` | 0 | 1 | **UNSTABLE** |
 | `QuotaStatusResponse` | 1 | 2 | **UNSTABLE** |
 | `QuotaStatusUpdateNotification` | 1 | 2 | **UNSTABLE** |
@@ -298,6 +300,8 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `ResourceLink` | 2 | 9 | A link to a resource that the receiver may be able to read, included in a prompt or tool call result. |
 | `ResumeSessionRequest` | 2 | 8 | Request parameters for resuming an existing session. |
 | `ResumeSessionResponse` | 0 | 3 | Response from resuming an existing session. |
+| `RewindSessionRequest` | 2 | 3 | **UNSTABLE** |
+| `RewindSessionResponse` | 0 | 1 | **UNSTABLE** |
 | `RunningStateUpdate` | 0 | 2 | Foreground work is in progress. |
 | `SelectedPermissionOutcome` | 1 | 2 | Identifies the option the user chose, whether it allows or rejects the operation. |
 | `SessionAdditionalDirectoriesCapabilities` | 0 | 1 | Capabilities for additional session directories support. |
@@ -319,6 +323,8 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `SessionOptionsRequest` | 1 | 4 | **UNSTABLE** |
 | `SessionOptionsResponse` | 0 | 3 | **UNSTABLE** |
 | `SessionReference` | 1 | 2 | A display-only reference to another session that this tool call operates on, such as a subagent it created, delegated to, or is… |
+| `SessionRewindCapabilities` | 0 | 1 | **UNSTABLE** |
+| `SessionRewound` | 1 | 2 | **UNSTABLE** |
 | `SessionStatusCapabilities` | 0 | 1 | **UNSTABLE** |
 | `SessionStatusRequest` | 1 | 2 | **UNSTABLE** |
 | `SessionStatusResponse` | 1 | 3 | **UNSTABLE** |

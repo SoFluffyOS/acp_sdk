@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: agentclientprotocol/agent-client-protocol @ schema-v2.0.0-beta.6 (unstable)
+// Source: agentclientprotocol/agent-client-protocol @ schema-v2.0.0-beta.7 (unstable)
 // ignore_for_file: lines_longer_than_80_chars, unused_element,
 // ignore_for_file: unnecessary_cast, avoid_catching_errors,
 // ignore_for_file: prefer_const_constructors, non_constant_identifier_names,
@@ -4646,6 +4646,7 @@ final class ClientSessionCapabilities {
   const ClientSessionCapabilities({
     this.promptSuggestions,
     this.commands,
+    this.rewind,
     this.meta,
     this.extra = const <String, Object?>{},
   });
@@ -4674,6 +4675,13 @@ final class ClientSessionCapabilities {
       parentPath: path,
       defaultOnError: true,
     ),
+    rewind: AcpJson.readOptional<SessionRewindCapabilities>(
+      map,
+      'rewind',
+      SessionRewindCapabilities.fromJson,
+      parentPath: path,
+      defaultOnError: true,
+    ),
     meta: AcpJson.readOptional<Map<String, Object?>>(
       map,
       '_meta',
@@ -4687,6 +4695,7 @@ final class ClientSessionCapabilities {
   static const Set<String> _knownKeys = <String>{
     'promptSuggestions',
     'commands',
+    'rewind',
     '_meta',
   };
 
@@ -4703,6 +4712,12 @@ final class ClientSessionCapabilities {
   /// for any of them. This object only groups capabilities. Supplying `{}` advertises nothing.
   final CommandsCapabilities? commands;
 
+  /// Support for `session_rewound` session updates.
+  ///
+  /// Optional. Omitted and `null` are equivalent and mean the Client does not advertise support.
+  /// Supplying `{}` means the Client handles `session_rewound`.
+  final SessionRewindCapabilities? rewind;
+
   /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
   /// metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
   /// Implementations MUST NOT assign meaning to keys they do not recognize.
@@ -4718,12 +4733,14 @@ final class ClientSessionCapabilities {
     if (promptSuggestions != null)
       'promptSuggestions': promptSuggestions!.toJson(),
     if (commands != null) 'commands': commands!.toJson(),
+    if (rewind != null) 'rewind': rewind!.toJson(),
     if (meta != null) '_meta': meta!,
   };
 
   ClientSessionCapabilities copyWith({
     Object? promptSuggestions = acpUnset,
     Object? commands = acpUnset,
+    Object? rewind = acpUnset,
     Object? meta = acpUnset,
     Map<String, Object?>? extra,
   }) => ClientSessionCapabilities(
@@ -4733,6 +4750,9 @@ final class ClientSessionCapabilities {
     commands: identical(commands, acpUnset)
         ? this.commands
         : commands as CommandsCapabilities?,
+    rewind: identical(rewind, acpUnset)
+        ? this.rewind
+        : rewind as SessionRewindCapabilities?,
     meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
     extra: extra ?? this.extra,
   );
@@ -4743,6 +4763,7 @@ final class ClientSessionCapabilities {
       (other is ClientSessionCapabilities &&
           AcpJson.deepEquals(other.promptSuggestions, promptSuggestions) &&
           AcpJson.deepEquals(other.commands, commands) &&
+          AcpJson.deepEquals(other.rewind, rewind) &&
           AcpJson.deepEquals(other.meta, meta) &&
           AcpJson.deepEquals(other.extra, extra));
 
@@ -4750,13 +4771,14 @@ final class ClientSessionCapabilities {
   int get hashCode => Object.hash(
     AcpJson.deepHash(promptSuggestions),
     AcpJson.deepHash(commands),
+    AcpJson.deepHash(rewind),
     AcpJson.deepHash(meta),
     AcpJson.deepHash(extra),
   );
 
   @override
   String toString() =>
-      'ClientSessionCapabilities(promptSuggestions: $promptSuggestions, commands: $commands, meta: $meta)';
+      'ClientSessionCapabilities(promptSuggestions: $promptSuggestions, commands: $commands, rewind: $rewind, meta: $meta)';
 }
 
 /// Request parameters for closing an active session.
@@ -7411,6 +7433,7 @@ extension type const CursorAnchorPosition(String value) {
 final class CursorCapabilities {
   const CursorCapabilities({
     this.fork,
+    this.rewind,
     this.meta,
     this.extra = const <String, Object?>{},
   });
@@ -7430,6 +7453,13 @@ final class CursorCapabilities {
       parentPath: path,
       defaultOnError: true,
     ),
+    rewind: AcpJson.readOptional<CursorRewindCapabilities>(
+      map,
+      'rewind',
+      CursorRewindCapabilities.fromJson,
+      parentPath: path,
+      defaultOnError: true,
+    ),
     meta: AcpJson.readOptional<Map<String, Object?>>(
       map,
       '_meta',
@@ -7440,13 +7470,19 @@ final class CursorCapabilities {
     extra: AcpJson.extractExtra(map, _knownKeys, extraIgnore),
   );
 
-  static const Set<String> _knownKeys = <String>{'fork', '_meta'};
+  static const Set<String> _knownKeys = <String>{'fork', 'rewind', '_meta'};
 
   /// Permits the Client to fork the session at this cursor with `session/fork`.
   ///
   /// Omitted and `null` are equivalent and mean unsupported. An object (including `{}`)
   /// means supported.
   final CursorForkCapabilities? fork;
+
+  /// Permits the Client to rewind the session to this cursor with `session/rewind`.
+  ///
+  /// Omitted and `null` are equivalent and mean unsupported. An object (including `{}`)
+  /// means supported.
+  final CursorRewindCapabilities? rewind;
 
   /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
   /// metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
@@ -7461,17 +7497,22 @@ final class CursorCapabilities {
   Map<String, Object?> toJson() => <String, Object?>{
     if (extra.isNotEmpty) ...extra,
     if (fork != null) 'fork': fork!.toJson(),
+    if (rewind != null) 'rewind': rewind!.toJson(),
     if (meta != null) '_meta': meta!,
   };
 
   CursorCapabilities copyWith({
     Object? fork = acpUnset,
+    Object? rewind = acpUnset,
     Object? meta = acpUnset,
     Map<String, Object?>? extra,
   }) => CursorCapabilities(
     fork: identical(fork, acpUnset)
         ? this.fork
         : fork as CursorForkCapabilities?,
+    rewind: identical(rewind, acpUnset)
+        ? this.rewind
+        : rewind as CursorRewindCapabilities?,
     meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
     extra: extra ?? this.extra,
   );
@@ -7481,18 +7522,21 @@ final class CursorCapabilities {
       identical(this, other) ||
       (other is CursorCapabilities &&
           AcpJson.deepEquals(other.fork, fork) &&
+          AcpJson.deepEquals(other.rewind, rewind) &&
           AcpJson.deepEquals(other.meta, meta) &&
           AcpJson.deepEquals(other.extra, extra));
 
   @override
   int get hashCode => Object.hash(
     AcpJson.deepHash(fork),
+    AcpJson.deepHash(rewind),
     AcpJson.deepHash(meta),
     AcpJson.deepHash(extra),
   );
 
   @override
-  String toString() => 'CursorCapabilities(fork: $fork, meta: $meta)';
+  String toString() =>
+      'CursorCapabilities(fork: $fork, rewind: $rewind, meta: $meta)';
 }
 
 /// **UNSTABLE**
@@ -7788,6 +7832,81 @@ final class CursorMessageAnchor {
   @override
   String toString() =>
       'CursorMessageAnchor(messageId: $messageId, position: $position, meta: $meta)';
+}
+
+/// **UNSTABLE**
+///
+/// This capability is not part of the spec yet, and may be removed or changed at any point.
+///
+/// Capability to rewind the session to a cursor with `session/rewind`.
+///
+/// Supplying `{}` advertises support. An omitted or `null` `rewind` does not.
+/// Agents MUST only advertise it to a Client that advertised the
+/// `session.rewind` Client capability.
+final class CursorRewindCapabilities {
+  const CursorRewindCapabilities({
+    this.meta,
+    this.extra = const <String, Object?>{},
+  });
+
+  factory CursorRewindCapabilities.fromJson(
+    Object? json, [
+    String path = r'$',
+  ]) => _fromMap(AcpJson.expectMap(json, path), path);
+
+  static CursorRewindCapabilities _fromMap(
+    Map<String, Object?> map,
+    String path, [
+    Set<String> extraIgnore = const <String>{},
+  ]) => CursorRewindCapabilities(
+    meta: AcpJson.readOptional<Map<String, Object?>>(
+      map,
+      '_meta',
+      AcpJson.expectMap,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    extra: AcpJson.extractExtra(map, _knownKeys, extraIgnore),
+  );
+
+  static const Set<String> _knownKeys = <String>{'_meta'};
+
+  /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
+  /// metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
+  /// Implementations MUST NOT assign meaning to keys they do not recognize.
+  ///
+  /// See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/draft/extensibility)
+  final Map<String, Object?>? meta;
+
+  /// Unrecognized JSON properties preserved for forward compatibility.
+  final Map<String, Object?> extra;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    if (meta != null) '_meta': meta!,
+  };
+
+  CursorRewindCapabilities copyWith({
+    Object? meta = acpUnset,
+    Map<String, Object?>? extra,
+  }) => CursorRewindCapabilities(
+    meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
+    extra: extra ?? this.extra,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CursorRewindCapabilities &&
+          AcpJson.deepEquals(other.meta, meta) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode =>
+      Object.hash(AcpJson.deepHash(meta), AcpJson.deepHash(extra));
+
+  @override
+  String toString() => 'CursorRewindCapabilities(meta: $meta)';
 }
 
 /// **UNSTABLE**
@@ -11751,8 +11870,8 @@ typedef ExtResponse = Object?;
 ///
 /// Request parameters for forking an existing session.
 ///
-/// Creates a new session based on the context of an existing one. The fork can be used
-/// for operations like generating summaries without affecting the original session's history.
+/// Creates a new session from the history of an existing one. The source session
+/// does not change.
 ///
 /// Only available if the Agent supports the `session.fork` capability.
 final class ForkSessionRequest {
@@ -12010,6 +12129,9 @@ final class ForkSessionRequest {
 /// This capability is not part of the spec yet, and may be removed or changed at any point.
 ///
 /// Response from forking an existing session.
+///
+/// The new session is active once the Agent responds. The response carries none
+/// of the copied history. A Client that shows it calls `session/resume` with `replayFrom` for the new session.
 final class ForkSessionResponse {
   const ForkSessionResponse({
     required this.sessionId,
@@ -21383,6 +21505,7 @@ final class QuotaPool {
     required this.poolId,
     this.label,
     this.description,
+    this.url,
     this.state,
     required this.meters,
     this.meta,
@@ -21413,6 +21536,13 @@ final class QuotaPool {
     description: AcpJson.readOptional<String>(
       map,
       'description',
+      AcpJson.expectString,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    url: AcpJson.readOptional<String>(
+      map,
+      'url',
       AcpJson.expectString,
       parentPath: path,
       defaultOnError: true,
@@ -21449,6 +21579,7 @@ final class QuotaPool {
     'poolId',
     'label',
     'description',
+    'url',
     'state',
     'meters',
     '_meta',
@@ -21471,6 +21602,12 @@ final class QuotaPool {
   ///
   /// Optional. Omitted and `null` are equivalent and mean no description is reported.
   final String? description;
+
+  /// Absolute URL of a page where the user can see the pool's usage or manage its limits,
+  /// for example the provider's usage settings.
+  ///
+  /// Optional. Omitted and `null` are equivalent and mean no page is reported.
+  final String? url;
 
   /// Whether the pool can be used now.
   ///
@@ -21498,6 +21635,7 @@ final class QuotaPool {
     'poolId': poolId,
     if (label != null) 'label': label!,
     if (description != null) 'description': description!,
+    if (url != null) 'url': url!,
     if (state != null) 'state': state!.toJson(),
     'meters': meters.map<Object?>((item) => item.toJson()).toList(),
     if (meta != null) '_meta': meta!,
@@ -21507,6 +21645,7 @@ final class QuotaPool {
     QuotaPoolId? poolId,
     Object? label = acpUnset,
     Object? description = acpUnset,
+    Object? url = acpUnset,
     Object? state = acpUnset,
     List<QuotaMeter>? meters,
     Object? meta = acpUnset,
@@ -21517,6 +21656,7 @@ final class QuotaPool {
     description: identical(description, acpUnset)
         ? this.description
         : description as String?,
+    url: identical(url, acpUnset) ? this.url : url as String?,
     state: identical(state, acpUnset) ? this.state : state as QuotaPoolState?,
     meters: meters ?? this.meters,
     meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
@@ -21530,6 +21670,7 @@ final class QuotaPool {
           AcpJson.deepEquals(other.poolId, poolId) &&
           AcpJson.deepEquals(other.label, label) &&
           AcpJson.deepEquals(other.description, description) &&
+          AcpJson.deepEquals(other.url, url) &&
           AcpJson.deepEquals(other.state, state) &&
           AcpJson.deepEquals(other.meters, meters) &&
           AcpJson.deepEquals(other.meta, meta) &&
@@ -21540,6 +21681,7 @@ final class QuotaPool {
     AcpJson.deepHash(poolId),
     AcpJson.deepHash(label),
     AcpJson.deepHash(description),
+    AcpJson.deepHash(url),
     AcpJson.deepHash(state),
     AcpJson.deepHash(meters),
     AcpJson.deepHash(meta),
@@ -21548,7 +21690,7 @@ final class QuotaPool {
 
   @override
   String toString() =>
-      'QuotaPool(poolId: $poolId, label: $label, description: $description, state: $state, meters: $meters, meta: $meta)';
+      'QuotaPool(poolId: $poolId, label: $label, description: $description, url: $url, state: $state, meters: $meters, meta: $meta)';
 }
 
 /// **UNSTABLE**
@@ -23519,6 +23661,200 @@ final class ResumeSessionResponse {
   @override
   String toString() =>
       'ResumeSessionResponse(configOptions: $configOptions, availableCommands: $availableCommands, meta: $meta)';
+}
+
+/// **UNSTABLE**
+///
+/// This capability is not part of the spec yet, and may be removed or changed at any point.
+///
+/// Request parameters for rewinding a session to a session cursor.
+///
+/// The Agent removes the session's history after the cursor's position. The
+/// session keeps its ID and the history before that position. A rewind starts
+/// no work and does not restore files.
+///
+/// If foreground work is running on the session, the Agent MUST cancel it as if
+/// `session/cancel` had been called, and then rewind. The Agent MUST stop
+/// background work that the removed history started.
+///
+/// The Agent MUST send a `session_rewound` update before it responds.
+///
+/// This method has no Agent capability. An Agent that supports it advertises
+/// `capabilities.rewind` on its cursors.
+///
+/// See the [Session Rewind RFD](https://agentclientprotocol.com/rfds/session-rewind).
+final class RewindSessionRequest {
+  const RewindSessionRequest({
+    required this.sessionId,
+    required this.cursorId,
+    this.meta,
+    this.extra = const <String, Object?>{},
+  });
+
+  factory RewindSessionRequest.fromJson(Object? json, [String path = r'$']) =>
+      _fromMap(AcpJson.expectMap(json, path), path);
+
+  static RewindSessionRequest _fromMap(
+    Map<String, Object?> map,
+    String path, [
+    Set<String> extraIgnore = const <String>{},
+  ]) => RewindSessionRequest(
+    sessionId: AcpJson.readRequired<SessionId>(
+      map,
+      'sessionId',
+      AcpJson.expectString,
+      parentPath: path,
+    ),
+    cursorId: AcpJson.readRequired<CursorId>(
+      map,
+      'cursorId',
+      AcpJson.expectString,
+      parentPath: path,
+    ),
+    meta: AcpJson.readOptional<Map<String, Object?>>(
+      map,
+      '_meta',
+      AcpJson.expectMap,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    extra: AcpJson.extractExtra(map, _knownKeys, extraIgnore),
+  );
+
+  static const Set<String> _knownKeys = <String>{
+    'sessionId',
+    'cursorId',
+    '_meta',
+  };
+
+  /// The ID of the session to rewind.
+  final SessionId sessionId;
+
+  /// The session cursor to rewind to.
+  ///
+  /// Clients MUST only send the ID of a cursor that the Agent announced on this
+  /// session and that currently advertises `capabilities.rewind`. The Agent
+  /// rejects any other ID with `-32602`.
+  final CursorId cursorId;
+
+  /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
+  /// metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
+  /// Implementations MUST NOT assign meaning to keys they do not recognize.
+  ///
+  /// See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/draft/extensibility)
+  final Map<String, Object?>? meta;
+
+  /// Unrecognized JSON properties preserved for forward compatibility.
+  final Map<String, Object?> extra;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    'sessionId': sessionId,
+    'cursorId': cursorId,
+    if (meta != null) '_meta': meta!,
+  };
+
+  RewindSessionRequest copyWith({
+    SessionId? sessionId,
+    CursorId? cursorId,
+    Object? meta = acpUnset,
+    Map<String, Object?>? extra,
+  }) => RewindSessionRequest(
+    sessionId: sessionId ?? this.sessionId,
+    cursorId: cursorId ?? this.cursorId,
+    meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
+    extra: extra ?? this.extra,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RewindSessionRequest &&
+          AcpJson.deepEquals(other.sessionId, sessionId) &&
+          AcpJson.deepEquals(other.cursorId, cursorId) &&
+          AcpJson.deepEquals(other.meta, meta) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode => Object.hash(
+    AcpJson.deepHash(sessionId),
+    AcpJson.deepHash(cursorId),
+    AcpJson.deepHash(meta),
+    AcpJson.deepHash(extra),
+  );
+
+  @override
+  String toString() =>
+      'RewindSessionRequest(sessionId: $sessionId, cursorId: $cursorId, meta: $meta)';
+}
+
+/// **UNSTABLE**
+///
+/// This capability is not part of the spec yet, and may be removed or changed at any point.
+///
+/// Response from rewinding a session.
+final class RewindSessionResponse {
+  const RewindSessionResponse({
+    this.meta,
+    this.extra = const <String, Object?>{},
+  });
+
+  factory RewindSessionResponse.fromJson(Object? json, [String path = r'$']) =>
+      _fromMap(AcpJson.expectMap(json, path), path);
+
+  static RewindSessionResponse _fromMap(
+    Map<String, Object?> map,
+    String path, [
+    Set<String> extraIgnore = const <String>{},
+  ]) => RewindSessionResponse(
+    meta: AcpJson.readOptional<Map<String, Object?>>(
+      map,
+      '_meta',
+      AcpJson.expectMap,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    extra: AcpJson.extractExtra(map, _knownKeys, extraIgnore),
+  );
+
+  static const Set<String> _knownKeys = <String>{'_meta'};
+
+  /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
+  /// metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
+  /// Implementations MUST NOT assign meaning to keys they do not recognize.
+  ///
+  /// See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/draft/extensibility)
+  final Map<String, Object?>? meta;
+
+  /// Unrecognized JSON properties preserved for forward compatibility.
+  final Map<String, Object?> extra;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    if (meta != null) '_meta': meta!,
+  };
+
+  RewindSessionResponse copyWith({
+    Object? meta = acpUnset,
+    Map<String, Object?>? extra,
+  }) => RewindSessionResponse(
+    meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
+    extra: extra ?? this.extra,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RewindSessionResponse &&
+          AcpJson.deepEquals(other.meta, meta) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode =>
+      Object.hash(AcpJson.deepHash(meta), AcpJson.deepHash(extra));
+
+  @override
+  String toString() => 'RewindSessionResponse(meta: $meta)';
 }
 
 /// The sender or recipient of messages and data in a conversation.
@@ -26564,6 +26900,189 @@ final class SessionReference {
 ///
 /// This capability is not part of the spec yet, and may be removed or changed at any point.
 ///
+/// Client support for `session_rewound` session updates.
+///
+/// Supplying `{}` means the Client removes the rewound history when it receives
+/// `session_rewound`. Agents MUST only send that update to a Client that
+/// advertised this capability. They MUST also only advertise
+/// `capabilities.rewind` on a cursor to such a Client. An Agent SHOULD NOT
+/// rewind a session on its own when the Client did not advertise it.
+///
+/// See the [Session Rewind RFD](https://agentclientprotocol.com/rfds/session-rewind).
+final class SessionRewindCapabilities {
+  const SessionRewindCapabilities({
+    this.meta,
+    this.extra = const <String, Object?>{},
+  });
+
+  factory SessionRewindCapabilities.fromJson(
+    Object? json, [
+    String path = r'$',
+  ]) => _fromMap(AcpJson.expectMap(json, path), path);
+
+  static SessionRewindCapabilities _fromMap(
+    Map<String, Object?> map,
+    String path, [
+    Set<String> extraIgnore = const <String>{},
+  ]) => SessionRewindCapabilities(
+    meta: AcpJson.readOptional<Map<String, Object?>>(
+      map,
+      '_meta',
+      AcpJson.expectMap,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    extra: AcpJson.extractExtra(map, _knownKeys, extraIgnore),
+  );
+
+  static const Set<String> _knownKeys = <String>{'_meta'};
+
+  /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
+  /// metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
+  /// Implementations MUST NOT assign meaning to keys they do not recognize.
+  ///
+  /// See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/draft/extensibility)
+  final Map<String, Object?>? meta;
+
+  /// Unrecognized JSON properties preserved for forward compatibility.
+  final Map<String, Object?> extra;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    if (meta != null) '_meta': meta!,
+  };
+
+  SessionRewindCapabilities copyWith({
+    Object? meta = acpUnset,
+    Map<String, Object?>? extra,
+  }) => SessionRewindCapabilities(
+    meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
+    extra: extra ?? this.extra,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SessionRewindCapabilities &&
+          AcpJson.deepEquals(other.meta, meta) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode =>
+      Object.hash(AcpJson.deepHash(meta), AcpJson.deepHash(extra));
+
+  @override
+  String toString() => 'SessionRewindCapabilities(meta: $meta)';
+}
+
+/// **UNSTABLE**
+///
+/// This capability is not part of the spec yet, and may be removed or changed at any point.
+///
+/// Reports that the Agent rewound the session to a session cursor.
+///
+/// The Agent MUST send this update for every rewind, on each connection where
+/// the session is active and the Client advertised the `session.rewind` Client
+/// capability. That covers a rewind the Client requested with `session/rewind`
+/// and one the Agent started on its own. For a `session/rewind` request, the
+/// Agent MUST send it before the response.
+///
+/// A Client that receives it removes every entity after the cursor's position
+/// from its copy of the session.
+/// The rewind invalidates the cursor that the update names and every cursor
+/// anchored to a removed entity. The Agent sends no `cursor_update` for them.
+/// After this update, the Agent MUST NOT send an update for a removed entity.
+///
+/// See the [Session Rewind RFD](https://agentclientprotocol.com/rfds/session-rewind).
+final class SessionRewound {
+  const SessionRewound({
+    required this.cursorId,
+    this.meta,
+    this.extra = const <String, Object?>{},
+  });
+
+  factory SessionRewound.fromJson(Object? json, [String path = r'$']) =>
+      _fromMap(AcpJson.expectMap(json, path), path);
+
+  static SessionRewound _fromMap(
+    Map<String, Object?> map,
+    String path, [
+    Set<String> extraIgnore = const <String>{},
+  ]) => SessionRewound(
+    cursorId: AcpJson.readRequired<CursorId>(
+      map,
+      'cursorId',
+      AcpJson.expectString,
+      parentPath: path,
+    ),
+    meta: AcpJson.readOptional<Map<String, Object?>>(
+      map,
+      '_meta',
+      AcpJson.expectMap,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    extra: AcpJson.extractExtra(map, _knownKeys, extraIgnore),
+  );
+
+  static const Set<String> _knownKeys = <String>{'cursorId', '_meta'};
+
+  /// The cursor that names the rewind point. The Agent removed the session's
+  /// history after this cursor's position.
+  ///
+  /// The cursor does not need to advertise `capabilities.rewind` when the Agent
+  /// started the rewind on its own.
+  final CursorId cursorId;
+
+  /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
+  /// metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
+  /// Implementations MUST NOT assign meaning to keys they do not recognize.
+  ///
+  /// See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/draft/extensibility)
+  final Map<String, Object?>? meta;
+
+  /// Unrecognized JSON properties preserved for forward compatibility.
+  final Map<String, Object?> extra;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    'cursorId': cursorId,
+    if (meta != null) '_meta': meta!,
+  };
+
+  SessionRewound copyWith({
+    CursorId? cursorId,
+    Object? meta = acpUnset,
+    Map<String, Object?>? extra,
+  }) => SessionRewound(
+    cursorId: cursorId ?? this.cursorId,
+    meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
+    extra: extra ?? this.extra,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SessionRewound &&
+          AcpJson.deepEquals(other.cursorId, cursorId) &&
+          AcpJson.deepEquals(other.meta, meta) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode => Object.hash(
+    AcpJson.deepHash(cursorId),
+    AcpJson.deepHash(meta),
+    AcpJson.deepHash(extra),
+  );
+
+  @override
+  String toString() => 'SessionRewound(cursorId: $cursorId, meta: $meta)';
+}
+
+/// **UNSTABLE**
+///
+/// This capability is not part of the spec yet, and may be removed or changed at any point.
+///
 /// Whether the Agent has a session in memory, as reported by `session/status`.
 extension type const SessionStatus(String value) {
   factory SessionStatus.fromJson(Object? json, [String path = r'$']) =>
@@ -27265,6 +27784,8 @@ sealed class SessionUpdate {
         return SessionUpdatePromptSuggestionsUpdate.fromJson(map, path);
       case 'cursor_update':
         return SessionUpdateCursorUpdate.fromJson(map, path);
+      case 'session_rewound':
+        return SessionUpdateSessionRewound.fromJson(map, path);
       case 'subagent_update':
         return SessionUpdateSubagentUpdate.fromJson(map, path);
       case 'session_message':
@@ -28397,6 +28918,62 @@ final class SessionUpdateCursorUpdate extends SessionUpdate {
   @override
   String toString() =>
       'SessionUpdateCursorUpdate(value: $value, extra: $extra)';
+}
+
+/// **UNSTABLE**
+///
+/// This capability is not part of the spec yet, and may be removed or changed at any point.
+///
+/// The Agent rewound the session to a session cursor. The Client removes
+/// every entity after the cursor's position.
+///
+/// Agents MUST only send this update when the Client advertised
+/// the `session.rewind` Client capability.
+final class SessionUpdateSessionRewound extends SessionUpdate {
+  const SessionUpdateSessionRewound(
+    this.value, {
+    this.extra = const <String, Object?>{},
+  });
+
+  factory SessionUpdateSessionRewound.fromJson(
+    Object? json, [
+    String path = r'$',
+  ]) {
+    final map = AcpJson.expectMap(json, path);
+    return SessionUpdateSessionRewound(
+      SessionRewound._fromMap(map, path, _delegatedOmitKeys),
+    );
+  }
+
+  static const Set<String> _delegatedOmitKeys = <String>{'sessionUpdate'};
+
+  final SessionRewound value;
+  final Map<String, Object?> extra;
+
+  @override
+  String get discriminator => 'session_rewound';
+
+  @override
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    ...value.toJson(),
+    'sessionUpdate': 'session_rewound',
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SessionUpdateSessionRewound &&
+          AcpJson.deepEquals(other.value, value) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode =>
+      Object.hash(AcpJson.deepHash(value), AcpJson.deepHash(extra));
+
+  @override
+  String toString() =>
+      'SessionUpdateSessionRewound(value: $value, extra: $extra)';
 }
 
 /// Announces a child session created and owned by this session, or updates

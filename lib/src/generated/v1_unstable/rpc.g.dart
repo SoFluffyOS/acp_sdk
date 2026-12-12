@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: agentclientprotocol/agent-client-protocol @ schema-v1.37.0 (unstable)
+// Source: agentclientprotocol/agent-client-protocol @ schema-v1.38.0 (unstable)
 // ignore_for_file: lines_longer_than_80_chars, unused_import
 
 library;
@@ -14,7 +14,7 @@ import 'schema.g.dart';
 /// Metadata describing the generated ACP schema track.
 abstract final class AcpTrackInfo {
   static const String trackId = 'v1_unstable';
-  static const String schemaTag = 'schema-v1.37.0';
+  static const String schemaTag = 'schema-v1.38.0';
   static const String channel = 'unstable';
   static const int protocolVersion = 1;
 }
@@ -36,6 +36,7 @@ abstract final class AcpAgentMethods {
   static const String sessionList = 'session/list';
   static const String sessionDelete = 'session/delete';
   static const String sessionFork = 'session/fork';
+  static const String sessionRewind = 'session/rewind';
   static const String sessionArchive = 'session/archive';
   static const String sessionUnarchive = 'session/unarchive';
   static const String sessionStatus = 'session/status';
@@ -322,6 +323,19 @@ final class AcpAgentClient {
     'session/resume',
     params.toJson(),
     (raw) => ResumeSessionResponse.fromJson(raw, r'$.result'),
+    timeout: timeout,
+    cancelToken: cancelToken,
+  );
+
+  /// Sends `session/rewind` request.
+  Future<RewindSessionResponse> sessionRewind(
+    RewindSessionRequest params, {
+    Duration? timeout,
+    AcpCancelToken? cancelToken,
+  }) => connection.sendRequest<RewindSessionResponse>(
+    'session/rewind',
+    params.toJson(),
+    (raw) => RewindSessionResponse.fromJson(raw, r'$.result'),
     timeout: timeout,
     cancelToken: cancelToken,
   );
@@ -702,6 +716,12 @@ abstract mixin class AcpAgentHandler {
     AcpRequestContext context,
   ) => throw AcpRpcException.methodNotFound('session/resume');
 
+  /// Handles incoming `session/rewind` request.
+  FutureOr<RewindSessionResponse> sessionRewind(
+    RewindSessionRequest params,
+    AcpRequestContext context,
+  ) => throw AcpRpcException.methodNotFound('session/rewind');
+
   /// Handles incoming `session/set_config_option` request.
   FutureOr<SetSessionConfigOptionResponse> sessionSetConfigOption(
     SetSessionConfigOptionRequest params,
@@ -823,6 +843,11 @@ void registerAgentHandler(AcpConnection connection, AcpAgentHandler handler) {
   connection.onRequest('session/resume', (raw, ctx) async {
     final req = ResumeSessionRequest.fromJson(raw, r'$.params');
     final response = await handler.sessionResume(req, ctx);
+    return response.toJson();
+  });
+  connection.onRequest('session/rewind', (raw, ctx) async {
+    final req = RewindSessionRequest.fromJson(raw, r'$.params');
+    final response = await handler.sessionRewind(req, ctx);
     return response.toJson();
   });
   connection.onRequest('session/set_config_option', (raw, ctx) async {
