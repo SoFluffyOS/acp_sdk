@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: agentclientprotocol/agent-client-protocol @ schema-v2.0.0-beta.6 (stable)
+// Source: agentclientprotocol/agent-client-protocol @ schema-v2.0.0-beta.7 (stable)
 // ignore_for_file: lines_longer_than_80_chars, unused_element,
 // ignore_for_file: unnecessary_cast, avoid_catching_errors,
 // ignore_for_file: prefer_const_constructors, non_constant_identifier_names,

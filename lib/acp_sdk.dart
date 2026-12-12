@@ -1,10 +1,10 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Default track: v1 (schema-v1.37.0)
+// Default track: v1 (schema-v1.38.0)
 
 /// Agent Client Protocol (ACP) Dart SDK.
 ///
 /// Re-exports the shared zero-dependency `runtime.dart` along with the default
-/// stable protocol track (`v1`, `schema-v1.37.0`).
+/// stable protocol track (`v1`, `schema-v1.38.0`).
 ///
 /// To target a specific protocol version or unstable features, import the
 /// corresponding track entrypoint directly:

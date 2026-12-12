@@ -4,7 +4,7 @@ order: 3
 
 # ACP V1 Unstable Reference
 
-Generated from `agentclientprotocol/agent-client-protocol` release `schema-v1.37.0` (unstable channel, wire protocol `v1`).
+Generated from `agentclientprotocol/agent-client-protocol` release `schema-v1.38.0` (unstable channel, wire protocol `v1`).
 
 ```dart
 import 'package:acp_sdk/v1_unstable.dart';
@@ -13,10 +13,10 @@ import 'package:acp_sdk/v1_unstable.dart';
 ## Track Metadata
 
 - **Track ID:** `v1_unstable`
-- **Upstream tag:** `schema-v1.37.0`
+- **Upstream tag:** `schema-v1.38.0`
 - **Protocol version:** `1`
-- **Schema definitions:** `282`
-- **RPC methods:** `42`
+- **Schema definitions:** `287`
+- **RPC methods:** `43`
 
 ## Agent Methods (`AcpAgentClient` / `AcpAgentHandler`)
 
@@ -37,6 +37,7 @@ import 'package:acp_sdk/v1_unstable.dart';
 | `session_list` | `session/list` |
 | `session_delete` | `session/delete` |
 | `session_fork` | `session/fork` |
+| `session_rewind` | `session/rewind` |
 | `session_archive` | `session/archive` |
 | `session_unarchive` | `session/unarchive` |
 | `session_status` | `session/status` |
@@ -138,12 +139,12 @@ Generated as Dart 3 `sealed class` hierarchies with a forward-compatible `*Unkno
 | `RequestPermissionOutcome` | 2 | The outcome of a permission request. |
 | `SessionConfigOption` | 2 | A session configuration option selector and its current state. |
 | `SessionConfigSelectOptions` | 2 | Possible values for a session configuration option. |
-| `SessionUpdate` | 21 | Different types of updates that can be sent during session processing. |
+| `SessionUpdate` | 22 | Different types of updates that can be sent during session processing. |
 | `SetSessionConfigOptionRequest` | 2 | Request parameters for setting a session configuration option. |
 | `StateUpdate` | 5 | Current foreground-work state of a reusable child session. |
 | `ToolCallContent` | 4 | Content produced by a tool call. |
 
-## Data Models (204)
+## Data Models (208)
 
 Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x-deserialize-*` schema hints.
 
@@ -177,7 +178,7 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `ClientCapabilities` | 0 | 8 | Capabilities supported by the client. |
 | `ClientNotification` | 1 | 2 | A JSON-RPC notification object. |
 | `ClientRequest` | 2 | 3 | A JSON-RPC request object. |
-| `ClientSessionCapabilities` | 0 | 6 | Session-related capabilities supported by the client. |
+| `ClientSessionCapabilities` | 0 | 7 | Session-related capabilities supported by the client. |
 | `CloseSessionRequest` | 1 | 2 | Request parameters for closing an active session. |
 | `CloseSessionResponse` | 0 | 1 | Response from closing a session. |
 | `CompactionSummaryChunk` | 2 | 3 | A content block appended to a compaction's summary. A first-seen ID creates an in-progress compaction. Chunks append in receive… |
@@ -190,10 +191,11 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `CreateTerminalRequest` | 2 | 7 | Request to create a new terminal and execute a command. |
 | `CreateTerminalResponse` | 1 | 2 | Response containing the ID of the created terminal. |
 | `CurrentModeUpdate` | 1 | 2 | The current mode of the session has changed |
-| `CursorCapabilities` | 0 | 2 | **UNSTABLE** |
+| `CursorCapabilities` | 0 | 3 | **UNSTABLE** |
 | `CursorCompactionAnchor` | 2 | 3 | **UNSTABLE** |
 | `CursorForkCapabilities` | 0 | 1 | **UNSTABLE** |
 | `CursorMessageAnchor` | 2 | 3 | **UNSTABLE** |
+| `CursorRewindCapabilities` | 0 | 1 | **UNSTABLE** |
 | `CursorToolCallAnchor` | 2 | 3 | **UNSTABLE** |
 | `CursorUpdate` | 1 | 4 | **UNSTABLE** |
 | `DeleteSessionRequest` | 1 | 2 | Request parameters for deleting an existing session from `session/list`. |
@@ -272,7 +274,7 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `ProxySuccessorRequest` | 1 | 3 | **UNSTABLE** |
 | `QuotaCapabilities` | 0 | 1 | **UNSTABLE** |
 | `QuotaMeter` | 1 | 11 | **UNSTABLE** |
-| `QuotaPool` | 2 | 6 | **UNSTABLE** |
+| `QuotaPool` | 2 | 7 | **UNSTABLE** |
 | `QuotaStatusRequest` | 0 | 1 | **UNSTABLE** |
 | `QuotaStatusResponse` | 1 | 2 | **UNSTABLE** |
 | `QuotaStatusUpdateNotification` | 1 | 2 | **UNSTABLE** |
@@ -286,6 +288,8 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `ResourceLink` | 2 | 8 | A resource that the server is capable of reading, included in a prompt or tool call result. |
 | `ResumeSessionRequest` | 2 | 7 | Request parameters for resuming an existing session. |
 | `ResumeSessionResponse` | 0 | 3 | Response from resuming an existing session. |
+| `RewindSessionRequest` | 2 | 3 | **UNSTABLE** |
+| `RewindSessionResponse` | 0 | 1 | **UNSTABLE** |
 | `RunningStateUpdate` | 0 | 1 | Foreground work is in progress. |
 | `SelectedPermissionOutcome` | 1 | 2 | The user selected one of the provided options. |
 | `SessionAdditionalDirectoriesCapabilities` | 0 | 1 | Capabilities for additional session directories support. |
@@ -313,6 +317,7 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `SessionOptionsResponse` | 0 | 3 | **UNSTABLE** |
 | `SessionReference` | 1 | 2 | A display-only reference to another session that this tool call operates on, such as a subagent it created, delegated to, or is… |
 | `SessionResumeCapabilities` | 0 | 1 | Capabilities for the `session/resume` method. |
+| `SessionRewound` | 1 | 2 | **UNSTABLE** |
 | `SessionStatusCapabilities` | 0 | 1 | **UNSTABLE** |
 | `SessionStatusRequest` | 1 | 2 | **UNSTABLE** |
 | `SessionStatusResponse` | 1 | 2 | **UNSTABLE** |
@@ -354,7 +359,7 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `WriteTextFileRequest` | 3 | 4 | Request to write content to a text file. |
 | `WriteTextFileResponse` | 0 | 1 | Response to `fs/write_text_file` |
 
-## Type Aliases (29)
+## Type Aliases (30)
 
 | Alias | Underlying Type | Summary |
 | :--- | :--- | :--- |
@@ -385,6 +390,7 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `SessionCursorsCapabilities` | `Map<String, Object?>` | **UNSTABLE** |
 | `SessionId` | `String` | A unique identifier for a conversation session between a client and agent. |
 | `SessionModeId` | `String` | Unique identifier for a Session Mode. |
+| `SessionRewindCapabilities` | `Map<String, Object?>` | **UNSTABLE** |
 | `TerminalId` | `String` | Typed identifier used for terminal values on the wire. |
 | `ToolCallId` | `String` | Unique identifier for a tool call within a session. |
 
