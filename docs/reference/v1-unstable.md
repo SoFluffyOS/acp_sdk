@@ -4,7 +4,7 @@ order: 3
 
 # ACP V1 Unstable Reference
 
-Generated from `agentclientprotocol/agent-client-protocol` release `schema-v1.37.0` (unstable channel, wire protocol `v1`).
+Generated from `agentclientprotocol/agent-client-protocol` release `schema-v1.39.0` (unstable channel, wire protocol `v1`).
 
 ```dart
 import 'package:acp_sdk/v1_unstable.dart';
@@ -13,9 +13,9 @@ import 'package:acp_sdk/v1_unstable.dart';
 ## Track Metadata
 
 - **Track ID:** `v1_unstable`
-- **Upstream tag:** `schema-v1.37.0`
+- **Upstream tag:** `schema-v1.39.0`
 - **Protocol version:** `1`
-- **Schema definitions:** `282`
+- **Schema definitions:** `286`
 - **RPC methods:** `42`
 
 ## Agent Methods (`AcpAgentClient` / `AcpAgentHandler`)
@@ -128,7 +128,7 @@ Generated as Dart 3 `sealed class` hierarchies with a forward-compatible `*Unkno
 | `ElicitationUrlMode` | 2 | URL-based elicitation mode where the client directs the user to a URL. |
 | `EmbeddedResourceResource` | 2 | Resource content that can be embedded in a message. |
 | `IdleStateUpdate` | 8 | Foreground work is not in progress. The parent can give the child more work. |
-| `InitialSessionConfigOption` | 2 | **UNSTABLE** |
+| `InitialSessionConfigOption` | 2 | An initial value for a config option, sent in `configOptions` on a session setup request. |
 | `McpServer` | 4 | Configuration for connecting to an MCP (Model Context Protocol) server. |
 | `MessageMcpResponse` | 2 | **UNSTABLE** |
 | `MultiSelectItems` | 3 | Items for a multi-select (array) property schema. |
@@ -138,12 +138,12 @@ Generated as Dart 3 `sealed class` hierarchies with a forward-compatible `*Unkno
 | `RequestPermissionOutcome` | 2 | The outcome of a permission request. |
 | `SessionConfigOption` | 2 | A session configuration option selector and its current state. |
 | `SessionConfigSelectOptions` | 2 | Possible values for a session configuration option. |
-| `SessionUpdate` | 21 | Different types of updates that can be sent during session processing. |
+| `SessionUpdate` | 22 | Different types of updates that can be sent during session processing. |
 | `SetSessionConfigOptionRequest` | 2 | Request parameters for setting a session configuration option. |
 | `StateUpdate` | 5 | Current foreground-work state of a reusable child session. |
 | `ToolCallContent` | 4 | Content produced by a tool call. |
 
-## Data Models (204)
+## Data Models (207)
 
 Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x-deserialize-*` schema hints.
 
@@ -177,7 +177,7 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `ClientCapabilities` | 0 | 8 | Capabilities supported by the client. |
 | `ClientNotification` | 1 | 2 | A JSON-RPC notification object. |
 | `ClientRequest` | 2 | 3 | A JSON-RPC request object. |
-| `ClientSessionCapabilities` | 0 | 6 | Session-related capabilities supported by the client. |
+| `ClientSessionCapabilities` | 0 | 7 | Session-related capabilities supported by the client. |
 | `CloseSessionRequest` | 1 | 2 | Request parameters for closing an active session. |
 | `CloseSessionResponse` | 0 | 1 | Response from closing a session. |
 | `CompactionSummaryChunk` | 2 | 3 | A content block appended to a compaction's summary. A first-seen ID creates an in-progress compaction. Chunks append in receive… |
@@ -189,6 +189,7 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `Cost` | 2 | 3 | Cost information for a session. |
 | `CreateTerminalRequest` | 2 | 7 | Request to create a new terminal and execute a command. |
 | `CreateTerminalResponse` | 1 | 2 | Response containing the ID of the created terminal. |
+| `CumulativeUsage` | 1 | 8 | **UNSTABLE** |
 | `CurrentModeUpdate` | 1 | 2 | The current mode of the session has changed |
 | `CursorCapabilities` | 0 | 2 | **UNSTABLE** |
 | `CursorCompactionAnchor` | 2 | 3 | **UNSTABLE** |
@@ -241,6 +242,7 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `McpServerStdio` | 4 | 5 | Stdio transport configuration for MCP. |
 | `MessageMcpNotification` | 3 | 5 | **UNSTABLE** |
 | `MessageMcpRequest` | 3 | 7 | **UNSTABLE** |
+| `ModelUsage` | 2 | 3 | **UNSTABLE** |
 | `MultiSelectPropertySchema` | 1 | 7 | Schema for multi-select (array) properties in an elicitation form. |
 | `NewSessionRequest` | 2 | 6 | Request parameters for creating a new session. |
 | `NewSessionResponse` | 1 | 4 | Response from creating a new session. |
@@ -256,7 +258,7 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `PlanUpdate` | 1 | 2 | A content update for a plan identified by ID. |
 | `PromptCapabilities` | 0 | 4 | Prompt capabilities supported by the agent in `session/prompt` requests. |
 | `PromptRequest` | 2 | 3 | Request parameters for sending a user prompt to the agent. |
-| `PromptResponse` | 1 | 3 | Response from processing a user prompt. |
+| `PromptResponse` | 1 | 2 | Response from processing a user prompt. |
 | `PromptSuggestion` | 1 | 2 | **UNSTABLE** |
 | `PromptSuggestionsAudioCapabilities` | 0 | 1 | **UNSTABLE** |
 | `PromptSuggestionsCapabilities` | 0 | 4 | **UNSTABLE** |
@@ -272,7 +274,7 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `ProxySuccessorRequest` | 1 | 3 | **UNSTABLE** |
 | `QuotaCapabilities` | 0 | 1 | **UNSTABLE** |
 | `QuotaMeter` | 1 | 11 | **UNSTABLE** |
-| `QuotaPool` | 2 | 6 | **UNSTABLE** |
+| `QuotaPool` | 2 | 7 | **UNSTABLE** |
 | `QuotaStatusRequest` | 0 | 1 | **UNSTABLE** |
 | `QuotaStatusResponse` | 1 | 2 | **UNSTABLE** |
 | `QuotaStatusUpdateNotification` | 1 | 2 | **UNSTABLE** |
@@ -308,9 +310,9 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `SessionMode` | 2 | 4 | A mode the agent can operate in. |
 | `SessionModeState` | 2 | 3 | The set of modes and the one currently active. |
 | `SessionNotification` | 2 | 3 | Notification containing a session update from the agent. |
-| `SessionOptionsCapabilities` | 0 | 1 | **UNSTABLE** |
-| `SessionOptionsRequest` | 1 | 4 | **UNSTABLE** |
-| `SessionOptionsResponse` | 0 | 3 | **UNSTABLE** |
+| `SessionOptionsCapabilities` | 0 | 1 | Capabilities for the `session/options` method. |
+| `SessionOptionsRequest` | 1 | 4 | Request parameters for `session/options`, which returns the config options a session would start with, without creating or… |
+| `SessionOptionsResponse` | 0 | 3 | Response from `session/options`. |
 | `SessionReference` | 1 | 2 | A display-only reference to another session that this tool call operates on, such as a subagent it created, delegated to, or is… |
 | `SessionResumeCapabilities` | 0 | 1 | Capabilities for the `session/resume` method. |
 | `SessionStatusCapabilities` | 0 | 1 | **UNSTABLE** |
@@ -340,6 +342,7 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `TextContent` | 1 | 3 | Text provided to or from an LLM. |
 | `TextResourceContents` | 2 | 4 | Text-based resource contents. |
 | `TitledMultiSelectItems` | 1 | 2 | Items definition for titled multi-select enum properties. |
+| `TokenUsage` | 1 | 3 | **UNSTABLE** |
 | `ToolCall` | 2 | 10 | Represents a tool call that the language model has requested. |
 | `ToolCallLocation` | 1 | 3 | A file location being accessed or modified by a tool. |
 | `ToolCallUpdate` | 1 | 10 | An update to an existing tool call. |
@@ -347,14 +350,14 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `UnarchiveSessionResponse` | 0 | 1 | **UNSTABLE** |
 | `UnknownStateUpdate` | 0 | 1 | The Agent cannot currently determine foreground activity. |
 | `UnstructuredCommandInput` | 1 | 2 | All text that was typed after the command name is provided as input. |
-| `Usage` | 3 | 7 | **UNSTABLE** |
-| `UsageUpdate` | 2 | 4 | Context window and cost update for a session. |
+| `Usage` | 1 | 7 | **UNSTABLE** |
+| `UsageUpdate` | 2 | 5 | Context window and cost update for a session. |
 | `WaitForTerminalExitRequest` | 2 | 3 | Request to wait for a terminal command to exit. |
 | `WaitForTerminalExitResponse` | 0 | 3 | Response containing the exit status of a terminal command. |
 | `WriteTextFileRequest` | 3 | 4 | Request to write content to a text file. |
 | `WriteTextFileResponse` | 0 | 1 | Response to `fs/write_text_file` |
 
-## Type Aliases (29)
+## Type Aliases (30)
 
 | Alias | Underlying Type | Summary |
 | :--- | :--- | :--- |
@@ -386,5 +389,6 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `SessionId` | `String` | A unique identifier for a conversation session between a client and agent. |
 | `SessionModeId` | `String` | Unique identifier for a Session Mode. |
 | `TerminalId` | `String` | Typed identifier used for terminal values on the wire. |
+| `TokenUsageCapabilities` | `Map<String, Object?>` | **UNSTABLE** |
 | `ToolCallId` | `String` | Unique identifier for a tool call within a session. |
 
