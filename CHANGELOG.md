@@ -1,3 +1,13 @@
+## 1.39.0
+
+- Synced with upstream ACP `schema-v1.39.0` (`v1`, `v1_unstable`) and `schema-v2.0.0-beta.8` (`v2`, `v2_unstable`).
+- `session/options` and the initial `configOptions` on session setup requests are now stable in `v1` and `v2`.
+- Token usage (unstable): the new `token_usage` session update reports each model call, behind the `session.tokenUsage` client capability, and `UsageUpdate` carries a running `cumulativeUsage` split by model.
+- **Breaking (`v1_unstable`):** `PromptResponse` no longer has `usage`. Read token counts from `token_usage` updates or `cumulativeUsage` instead.
+- `QuotaPool` gains an optional `url` to a page about the pool's usage or limits.
+- `v2_unstable` adds `session/rewind`, with the `SessionRewound` update and cursor rewind capabilities.
+- Release notes: [`schema-v1.39.0`](https://github.com/agentclientprotocol/agent-client-protocol/releases/tag/schema-v1.39.0), [`schema-v2.0.0-beta.8`](https://github.com/agentclientprotocol/agent-client-protocol/releases/tag/schema-v2.0.0-beta.8).
+
 ## 1.37.0
 
 - Initial release of `acp_sdk`, version-aligned with upstream ACP `schema-v1.37.0`, with zero runtime dependencies.
