@@ -72,6 +72,17 @@ jobs:
         if: steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
         run: dart test -r expanded
 
+      # The same check CI runs on main: a sync must be publishable as it is.
+      # It runs on a throwaway commit, as pub warns about uncommitted files,
+      # and leaves the changes uncommitted for the pull request.
+      - name: Verify pub.dev package readiness
+        if: steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          git add -A
+          git -c user.name=schema-sync -c user.email=schema-sync@localhost commit -q -m 'Publish check'
+          dart pub publish --dry-run
+          git reset -q HEAD~1
+
       - name: Verify Jaspr site & docs links
         if: steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
         working-directory: site

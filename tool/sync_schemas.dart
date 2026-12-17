@@ -9,6 +9,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package_release.dart';
+
 const String _defaultRepo = 'agentclientprotocol/agent-client-protocol';
 final RegExp _schemaTagRegex = RegExp(
   r'^schema-v(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$',
@@ -167,6 +169,7 @@ Future<void> main(List<String> args) async {
 
     final updatedTracks = Map<String, Object?>.of(existingTracks);
     final changes = <String>[];
+    final trackChanges = <TrackChange>[];
 
     final sortedMajors = latestByMajor.keys.toList()..sort();
     for (final major in sortedMajors) {
@@ -212,6 +215,11 @@ Future<void> main(List<String> args) async {
       changes.add(
         '$trackKey: ${previousTag ?? 'new'} -> ${candidate.version.rawTag}',
       );
+      trackChanges.add((
+        track: trackKey,
+        from: previousTag,
+        to: candidate.version.rawTag,
+      ));
 
       if (!dryRun) {
         trackDir.createSync(recursive: true);
@@ -272,7 +280,12 @@ Future<void> main(List<String> args) async {
     if (!dryRun && changes.isNotEmpty) {
       const encoder = JsonEncoder.withIndent('  ');
       manifestFile.writeAsStringSync('${encoder.convert(newManifest)}\n');
-      _syncPubspecVersion(orderedTracks[defaultTrack] as Map<String, Object?>?);
+      final version = _syncPubspecVersion(
+        orderedTracks[defaultTrack] as Map<String, Object?>?,
+      );
+      if (version != null) {
+        _syncChangelog(version, trackChanges, repo);
+      }
     }
 
     final summary = changes.isEmpty
@@ -292,26 +305,51 @@ Future<void> main(List<String> args) async {
   }
 }
 
-/// Keeps `pubspec.yaml` version aligned with the default track's schema tag
-/// (e.g., `schema-v1.37.0` -> `version: 1.37.0`).
-void _syncPubspecVersion(Map<String, Object?>? defaultTrackData) {
+/// Moves the `pubspec.yaml` version to the next one to publish: the default
+/// track's schema tag (e.g., `schema-v1.37.0` -> `version: 1.37.0`), or the
+/// next build of it when only another track changed. Returns that version,
+/// or null when there is no pubspec or tag to go by.
+String? _syncPubspecVersion(Map<String, Object?>? defaultTrackData) {
   final tag = defaultTrackData?['tag'];
-  if (tag is! String) return;
+  if (tag is! String) return null;
   final parsed = _SemVer.tryParse(tag);
-  if (parsed == null) return;
-  final targetVersion =
+  if (parsed == null) return null;
+  final trackVersion =
       '${parsed.major}.${parsed.minor}.${parsed.patch}'
       '${parsed.preRelease != null ? '-${parsed.preRelease}' : ''}';
   final pubspecFile = File('pubspec.yaml');
-  if (!pubspecFile.existsSync()) return;
+  if (!pubspecFile.existsSync()) return null;
   final current = pubspecFile.readAsStringSync();
-  final updated = current.replaceFirst(
-    RegExp(r'^version:\s*[^\s]+', multiLine: true),
-    'version: $targetVersion',
+  final versionLine = RegExp(r'^version:\s*([^\s]+)', multiLine: true);
+  final currentVersion = versionLine.firstMatch(current)?.group(1) ?? '';
+  final targetVersion = nextPackageVersion(
+    current: currentVersion,
+    defaultTrackVersion: trackVersion,
   );
+  final updated = current.replaceFirst(versionLine, 'version: $targetVersion');
   if (updated != current) {
     pubspecFile.writeAsStringSync(updated);
     stdout.writeln('Updated pubspec.yaml version to $targetVersion.');
+  }
+  return targetVersion;
+}
+
+/// Adds the `CHANGELOG.md` entry for [version], which `dart pub publish`
+/// requires.
+void _syncChangelog(String version, List<TrackChange> changes, String repo) {
+  final changelogFile = File('CHANGELOG.md');
+  final current = changelogFile.existsSync()
+      ? changelogFile.readAsStringSync()
+      : '';
+  final updated = addChangelogEntry(
+    current,
+    version: version,
+    changes: changes,
+    repo: repo,
+  );
+  if (updated != current) {
+    changelogFile.writeAsStringSync(updated);
+    stdout.writeln('Added the CHANGELOG.md entry for $version.');
   }
 }
 
