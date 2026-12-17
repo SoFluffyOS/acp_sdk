@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: agentclientprotocol/agent-client-protocol @ schema-v2.0.0-beta.6 (stable)
+// Source: agentclientprotocol/agent-client-protocol @ schema-v2.0.0-beta.8 (stable)
 // ignore_for_file: lines_longer_than_80_chars, unused_element,
 // ignore_for_file: unnecessary_cast, avoid_catching_errors,
 // ignore_for_file: prefer_const_constructors, non_constant_identifier_names,
@@ -11106,6 +11106,288 @@ final class Implementation {
       'Implementation(name: $name, title: $title, version: $version, meta: $meta)';
 }
 
+/// An initial value for a config option, sent in `configOptions` on a session setup request.
+///
+/// An entry has the parameters of `session/set_config_option` without `sessionId`. The Agent
+/// MUST ignore an entry with an unknown `configId`, a `type` that does not match the option,
+/// or a value that is not allowed. Unlike `session/set_config_option`, it does not reject the
+/// request.
+///
+/// See protocol docs: [Initial values](https://agentclientprotocol.com/protocol/v2/session-config-options#initial-values)
+sealed class InitialSessionConfigOption {
+  const InitialSessionConfigOption();
+
+  /// The ID of the configuration option to set.
+  SessionConfigId get configId;
+
+  /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
+  /// metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
+  /// Implementations MUST NOT assign meaning to keys they do not recognize.
+  ///
+  /// See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/extensibility)
+  Map<String, Object?>? get meta;
+
+  /// Discriminator wire value (`type`), if present.
+  String? get discriminator;
+
+  Map<String, Object?> toJson();
+
+  factory InitialSessionConfigOption.fromJson(
+    Object? json, [
+    String path = r'$',
+  ]) {
+    final map = AcpJson.expectMap(json, path);
+    final rawTag = map['type'];
+    final tag = rawTag is String ? rawTag : null;
+    switch (tag) {
+      case 'id':
+        return InitialSessionConfigOptionId.fromJson(map, path);
+      case 'boolean':
+        return InitialSessionConfigOptionBoolean.fromJson(map, path);
+      default:
+        return InitialSessionConfigOptionUnknown.fromJson(map, path);
+    }
+  }
+}
+
+/// A `SessionConfigValueId` string value (`type: "id"`).
+final class InitialSessionConfigOptionId extends InitialSessionConfigOption {
+  const InitialSessionConfigOptionId({
+    required this.configId,
+    this.meta,
+    required this.value,
+    this.extra = const <String, Object?>{},
+  });
+
+  factory InitialSessionConfigOptionId.fromJson(
+    Object? json, [
+    String path = r'$',
+  ]) {
+    final map = AcpJson.expectMap(json, path);
+    return InitialSessionConfigOptionId(
+      configId: AcpJson.readRequired<SessionConfigId>(
+        map,
+        'configId',
+        AcpJson.expectString,
+        parentPath: path,
+      ),
+      meta: AcpJson.readOptional<Map<String, Object?>>(
+        map,
+        '_meta',
+        AcpJson.expectMap,
+        parentPath: path,
+        defaultOnError: true,
+      ),
+      value: AcpJson.readRequired<SessionConfigValueId>(
+        map,
+        'value',
+        AcpJson.expectString,
+        parentPath: path,
+      ),
+      extra: AcpJson.extractExtra(map, _knownKeys),
+    );
+  }
+
+  static const Set<String> _knownKeys = <String>{
+    'type',
+    'configId',
+    '_meta',
+    'value',
+  };
+
+  @override
+  final SessionConfigId configId;
+  @override
+  final Map<String, Object?>? meta;
+
+  /// The value ID.
+  final SessionConfigValueId value;
+  final Map<String, Object?> extra;
+
+  @override
+  String get discriminator => 'id';
+
+  @override
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    'configId': configId,
+    if (meta != null) '_meta': meta!,
+    'value': value,
+    'type': 'id',
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InitialSessionConfigOptionId &&
+          AcpJson.deepEquals(other.configId, configId) &&
+          AcpJson.deepEquals(other.meta, meta) &&
+          AcpJson.deepEquals(other.value, value) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode => Object.hash(
+    AcpJson.deepHash(configId),
+    AcpJson.deepHash(meta),
+    AcpJson.deepHash(value),
+    AcpJson.deepHash(extra),
+  );
+
+  @override
+  String toString() =>
+      'InitialSessionConfigOptionId(configId: $configId, meta: $meta, value: $value, extra: $extra)';
+}
+
+/// A boolean value (`type: "boolean"`).
+final class InitialSessionConfigOptionBoolean
+    extends InitialSessionConfigOption {
+  const InitialSessionConfigOptionBoolean({
+    required this.configId,
+    this.meta,
+    required this.value,
+    this.extra = const <String, Object?>{},
+  });
+
+  factory InitialSessionConfigOptionBoolean.fromJson(
+    Object? json, [
+    String path = r'$',
+  ]) {
+    final map = AcpJson.expectMap(json, path);
+    return InitialSessionConfigOptionBoolean(
+      configId: AcpJson.readRequired<SessionConfigId>(
+        map,
+        'configId',
+        AcpJson.expectString,
+        parentPath: path,
+      ),
+      meta: AcpJson.readOptional<Map<String, Object?>>(
+        map,
+        '_meta',
+        AcpJson.expectMap,
+        parentPath: path,
+        defaultOnError: true,
+      ),
+      value: AcpJson.readRequired<bool>(
+        map,
+        'value',
+        AcpJson.expectBool,
+        parentPath: path,
+      ),
+      extra: AcpJson.extractExtra(map, _knownKeys),
+    );
+  }
+
+  static const Set<String> _knownKeys = <String>{
+    'type',
+    'configId',
+    '_meta',
+    'value',
+  };
+
+  @override
+  final SessionConfigId configId;
+  @override
+  final Map<String, Object?>? meta;
+
+  /// The boolean value.
+  final bool value;
+  final Map<String, Object?> extra;
+
+  @override
+  String get discriminator => 'boolean';
+
+  @override
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    'configId': configId,
+    if (meta != null) '_meta': meta!,
+    'value': value,
+    'type': 'boolean',
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InitialSessionConfigOptionBoolean &&
+          AcpJson.deepEquals(other.configId, configId) &&
+          AcpJson.deepEquals(other.meta, meta) &&
+          AcpJson.deepEquals(other.value, value) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode => Object.hash(
+    AcpJson.deepHash(configId),
+    AcpJson.deepHash(meta),
+    AcpJson.deepHash(value),
+    AcpJson.deepHash(extra),
+  );
+
+  @override
+  String toString() =>
+      'InitialSessionConfigOptionBoolean(configId: $configId, meta: $meta, value: $value, extra: $extra)';
+}
+
+/// Forward-compatible fallback for unrecognized [InitialSessionConfigOption] variants.
+final class InitialSessionConfigOptionUnknown
+    extends InitialSessionConfigOption {
+  const InitialSessionConfigOptionUnknown({
+    required this.configId,
+    this.meta,
+    this.discriminator,
+    required this.rawJson,
+  });
+
+  factory InitialSessionConfigOptionUnknown.fromJson(
+    Object? json, [
+    String path = r'$',
+  ]) {
+    final map = AcpJson.expectMap(json, path);
+    final rawTag = map['type'];
+    return InitialSessionConfigOptionUnknown(
+      configId: AcpJson.readRequired<SessionConfigId>(
+        map,
+        'configId',
+        AcpJson.expectString,
+        parentPath: path,
+      ),
+      meta: AcpJson.readOptional<Map<String, Object?>>(
+        map,
+        '_meta',
+        AcpJson.expectMap,
+        parentPath: path,
+        defaultOnError: true,
+      ),
+      discriminator: rawTag is String ? rawTag : null,
+      rawJson: Map<String, Object?>.unmodifiable(map),
+    );
+  }
+
+  @override
+  final SessionConfigId configId;
+  @override
+  final Map<String, Object?>? meta;
+  @override
+  final String? discriminator;
+  final Map<String, Object?> rawJson;
+
+  @override
+  Map<String, Object?> toJson() => Map<String, Object?>.of(rawJson);
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InitialSessionConfigOptionUnknown &&
+          other.discriminator == discriminator &&
+          AcpJson.deepEquals(other.rawJson, rawJson));
+
+  @override
+  int get hashCode => Object.hash(discriminator, AcpJson.deepHash(rawJson));
+
+  @override
+  String toString() =>
+      'InitialSessionConfigOptionUnknown(discriminator: $discriminator, rawJson: $rawJson)';
+}
+
 /// Request parameters for the initialize method.
 ///
 /// Sent by the Client to establish connection and negotiate capabilities.
@@ -13089,6 +13371,7 @@ final class NewSessionRequest {
     this.additionalDirectories = const <AbsolutePath>[],
     this.mcpServers = const <McpServer>[],
     this.systemPrompt,
+    this.configOptions = const <InitialSessionConfigOption>[],
     this.meta,
     this.extra = const <String, Object?>{},
   });
@@ -13133,6 +13416,19 @@ final class NewSessionRequest {
       parentPath: path,
       defaultOnError: false,
     ),
+    configOptions: AcpJson.readWithDefault<List<InitialSessionConfigOption>>(
+      map,
+      'configOptions',
+      (v, p) => AcpJson.expectList<InitialSessionConfigOption>(
+        v,
+        InitialSessionConfigOption.fromJson,
+        path: p,
+      ),
+      () => const <InitialSessionConfigOption>[],
+      parentPath: path,
+      defaultOnNull: true,
+      defaultOnError: false,
+    ),
     meta: AcpJson.readOptional<Map<String, Object?>>(
       map,
       '_meta',
@@ -13148,6 +13444,7 @@ final class NewSessionRequest {
     'additionalDirectories',
     'mcpServers',
     'systemPrompt',
+    'configOptions',
     '_meta',
   };
 
@@ -13171,6 +13468,26 @@ final class NewSessionRequest {
   /// advertises `session.systemPrompt`.
   final SystemPrompt? systemPrompt;
 
+  /// Initial values for the new session's configuration options.
+  ///
+  /// Clients MUST NOT send `configOptions` unless the Agent advertises `session.options`.
+  /// When they include the field, they MUST send an array. Omit it or send `[]` to use
+  /// the Agent's defaults for the new session.
+  ///
+  /// The Agent applies the entries in order, as if the Client had called
+  /// `session/set_config_option` once per entry after setup.
+  ///
+  /// The Agent MUST reject the request with `-32602` (Invalid params) if an entry does not
+  /// match the schema or two entries have the same `configId`. It MUST ignore an entry if
+  /// the `configId` is unknown, the `type` does not match the option, or the option does
+  /// not accept the value at that point.
+  ///
+  /// The Agent MUST return the values the session actually has in `configOptions` in the
+  /// response. It SHOULD NOT send `config_option_update` notifications for these entries.
+  /// It SHOULD NOT send other `session/update` notifications caused by these entries
+  /// before it responds.
+  final List<InitialSessionConfigOption> configOptions;
+
   /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
   /// metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
   /// Implementations MUST NOT assign meaning to keys they do not recognize.
@@ -13187,6 +13504,9 @@ final class NewSessionRequest {
     'additionalDirectories': additionalDirectories,
     'mcpServers': mcpServers.map<Object?>((item) => item.toJson()).toList(),
     if (systemPrompt != null) 'systemPrompt': systemPrompt!.toJson(),
+    'configOptions': configOptions
+        .map<Object?>((item) => item.toJson())
+        .toList(),
     if (meta != null) '_meta': meta!,
   };
 
@@ -13195,6 +13515,7 @@ final class NewSessionRequest {
     List<AbsolutePath>? additionalDirectories,
     List<McpServer>? mcpServers,
     Object? systemPrompt = acpUnset,
+    List<InitialSessionConfigOption>? configOptions,
     Object? meta = acpUnset,
     Map<String, Object?>? extra,
   }) => NewSessionRequest(
@@ -13204,6 +13525,7 @@ final class NewSessionRequest {
     systemPrompt: identical(systemPrompt, acpUnset)
         ? this.systemPrompt
         : systemPrompt as SystemPrompt?,
+    configOptions: configOptions ?? this.configOptions,
     meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
     extra: extra ?? this.extra,
   );
@@ -13219,6 +13541,7 @@ final class NewSessionRequest {
           ) &&
           AcpJson.deepEquals(other.mcpServers, mcpServers) &&
           AcpJson.deepEquals(other.systemPrompt, systemPrompt) &&
+          AcpJson.deepEquals(other.configOptions, configOptions) &&
           AcpJson.deepEquals(other.meta, meta) &&
           AcpJson.deepEquals(other.extra, extra));
 
@@ -13228,13 +13551,14 @@ final class NewSessionRequest {
     AcpJson.deepHash(additionalDirectories),
     AcpJson.deepHash(mcpServers),
     AcpJson.deepHash(systemPrompt),
+    AcpJson.deepHash(configOptions),
     AcpJson.deepHash(meta),
     AcpJson.deepHash(extra),
   );
 
   @override
   String toString() =>
-      'NewSessionRequest(cwd: $cwd, additionalDirectories: $additionalDirectories, mcpServers: $mcpServers, systemPrompt: $systemPrompt, meta: $meta)';
+      'NewSessionRequest(cwd: $cwd, additionalDirectories: $additionalDirectories, mcpServers: $mcpServers, systemPrompt: $systemPrompt, configOptions: $configOptions, meta: $meta)';
 }
 
 /// Response from creating a new session.
@@ -16526,6 +16850,7 @@ final class ResumeSessionRequest {
     this.mcpServers = const <McpServer>[],
     this.replayFrom,
     this.systemPrompt,
+    this.configOptions = const <InitialSessionConfigOption>[],
     this.meta,
     this.extra = const <String, Object?>{},
   });
@@ -16583,6 +16908,19 @@ final class ResumeSessionRequest {
       parentPath: path,
       defaultOnError: false,
     ),
+    configOptions: AcpJson.readWithDefault<List<InitialSessionConfigOption>>(
+      map,
+      'configOptions',
+      (v, p) => AcpJson.expectList<InitialSessionConfigOption>(
+        v,
+        InitialSessionConfigOption.fromJson,
+        path: p,
+      ),
+      () => const <InitialSessionConfigOption>[],
+      parentPath: path,
+      defaultOnNull: true,
+      defaultOnError: false,
+    ),
     meta: AcpJson.readOptional<Map<String, Object?>>(
       map,
       '_meta',
@@ -16600,6 +16938,7 @@ final class ResumeSessionRequest {
     'mcpServers',
     'replayFrom',
     'systemPrompt',
+    'configOptions',
     '_meta',
   };
 
@@ -16648,6 +16987,27 @@ final class ResumeSessionRequest {
   /// session was created.
   final SystemPrompt? systemPrompt;
 
+  /// Initial values for the resumed session's configuration options.
+  ///
+  /// Clients MUST NOT send `configOptions` unless the Agent advertises `session.options`.
+  /// When they include the field, they MUST send an array. Omit it or send `[]` to use
+  /// the session's restored values.
+  ///
+  /// The Agent applies the entries in order, as if the Client had called
+  /// `session/set_config_option` once per entry after setup. It applies the entries
+  /// before it replays history for `replayFrom` and before it responds.
+  ///
+  /// The Agent MUST reject the request with `-32602` (Invalid params) if an entry does not
+  /// match the schema or two entries have the same `configId`. It MUST ignore an entry if
+  /// the `configId` is unknown, the `type` does not match the option, or the option does
+  /// not accept the value at that point.
+  ///
+  /// The Agent MUST return the values the session actually has in `configOptions` in the
+  /// response. It SHOULD NOT send `config_option_update` notifications for these entries on
+  /// the requesting connection. If the session is active on other connections, the Agent
+  /// SHOULD send `config_option_update` on those connections.
+  final List<InitialSessionConfigOption> configOptions;
+
   /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
   /// metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
   /// Implementations MUST NOT assign meaning to keys they do not recognize.
@@ -16666,6 +17026,9 @@ final class ResumeSessionRequest {
     'mcpServers': mcpServers.map<Object?>((item) => item.toJson()).toList(),
     if (replayFrom != null) 'replayFrom': replayFrom!.toJson(),
     if (systemPrompt != null) 'systemPrompt': systemPrompt!.toJson(),
+    'configOptions': configOptions
+        .map<Object?>((item) => item.toJson())
+        .toList(),
     if (meta != null) '_meta': meta!,
   };
 
@@ -16676,6 +17039,7 @@ final class ResumeSessionRequest {
     List<McpServer>? mcpServers,
     Object? replayFrom = acpUnset,
     Object? systemPrompt = acpUnset,
+    List<InitialSessionConfigOption>? configOptions,
     Object? meta = acpUnset,
     Map<String, Object?>? extra,
   }) => ResumeSessionRequest(
@@ -16689,6 +17053,7 @@ final class ResumeSessionRequest {
     systemPrompt: identical(systemPrompt, acpUnset)
         ? this.systemPrompt
         : systemPrompt as SystemPrompt?,
+    configOptions: configOptions ?? this.configOptions,
     meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
     extra: extra ?? this.extra,
   );
@@ -16706,6 +17071,7 @@ final class ResumeSessionRequest {
           AcpJson.deepEquals(other.mcpServers, mcpServers) &&
           AcpJson.deepEquals(other.replayFrom, replayFrom) &&
           AcpJson.deepEquals(other.systemPrompt, systemPrompt) &&
+          AcpJson.deepEquals(other.configOptions, configOptions) &&
           AcpJson.deepEquals(other.meta, meta) &&
           AcpJson.deepEquals(other.extra, extra));
 
@@ -16717,13 +17083,14 @@ final class ResumeSessionRequest {
     AcpJson.deepHash(mcpServers),
     AcpJson.deepHash(replayFrom),
     AcpJson.deepHash(systemPrompt),
+    AcpJson.deepHash(configOptions),
     AcpJson.deepHash(meta),
     AcpJson.deepHash(extra),
   );
 
   @override
   String toString() =>
-      'ResumeSessionRequest(sessionId: $sessionId, cwd: $cwd, additionalDirectories: $additionalDirectories, mcpServers: $mcpServers, replayFrom: $replayFrom, systemPrompt: $systemPrompt, meta: $meta)';
+      'ResumeSessionRequest(sessionId: $sessionId, cwd: $cwd, additionalDirectories: $additionalDirectories, mcpServers: $mcpServers, replayFrom: $replayFrom, systemPrompt: $systemPrompt, configOptions: $configOptions, meta: $meta)';
 }
 
 /// Response from resuming an existing session.
@@ -17226,6 +17593,7 @@ final class SessionCapabilities {
     this.delete,
     this.additionalDirectories,
     this.systemPrompt,
+    this.options,
     this.title,
     this.meta,
     this.extra = const <String, Object?>{},
@@ -17275,6 +17643,13 @@ final class SessionCapabilities {
       parentPath: path,
       defaultOnError: true,
     ),
+    options: AcpJson.readOptional<SessionOptionsCapabilities>(
+      map,
+      'options',
+      SessionOptionsCapabilities.fromJson,
+      parentPath: path,
+      defaultOnError: true,
+    ),
     title: AcpJson.readOptional<SessionTitleCapabilities>(
       map,
       'title',
@@ -17298,6 +17673,7 @@ final class SessionCapabilities {
     'delete',
     'additionalDirectories',
     'systemPrompt',
+    'options',
     'title',
     '_meta',
   };
@@ -17337,6 +17713,13 @@ final class SessionCapabilities {
   /// Supplying `{}` means the Agent supports `systemPrompt` in `append` mode.
   final SessionSystemPromptCapabilities? systemPrompt;
 
+  /// Whether the Agent supports `session/options`.
+  ///
+  /// Optional. Omitted or `null` both mean the Agent does not advertise support.
+  /// Supplying `{}` means the Agent supports `session/options` and accepts initial
+  /// config option values on session setup requests.
+  final SessionOptionsCapabilities? options;
+
   /// Whether the Agent supports `session/set_title`.
   ///
   /// Optional. Omitted and `null` are equivalent and mean the Agent does not advertise support.
@@ -17364,6 +17747,7 @@ final class SessionCapabilities {
     if (additionalDirectories != null)
       'additionalDirectories': additionalDirectories!.toJson(),
     if (systemPrompt != null) 'systemPrompt': systemPrompt!.toJson(),
+    if (options != null) 'options': options!.toJson(),
     if (title != null) 'title': title!.toJson(),
     if (meta != null) '_meta': meta!,
   };
@@ -17374,6 +17758,7 @@ final class SessionCapabilities {
     Object? delete = acpUnset,
     Object? additionalDirectories = acpUnset,
     Object? systemPrompt = acpUnset,
+    Object? options = acpUnset,
     Object? title = acpUnset,
     Object? meta = acpUnset,
     Map<String, Object?>? extra,
@@ -17391,6 +17776,9 @@ final class SessionCapabilities {
     systemPrompt: identical(systemPrompt, acpUnset)
         ? this.systemPrompt
         : systemPrompt as SessionSystemPromptCapabilities?,
+    options: identical(options, acpUnset)
+        ? this.options
+        : options as SessionOptionsCapabilities?,
     title: identical(title, acpUnset)
         ? this.title
         : title as SessionTitleCapabilities?,
@@ -17410,6 +17798,7 @@ final class SessionCapabilities {
             additionalDirectories,
           ) &&
           AcpJson.deepEquals(other.systemPrompt, systemPrompt) &&
+          AcpJson.deepEquals(other.options, options) &&
           AcpJson.deepEquals(other.title, title) &&
           AcpJson.deepEquals(other.meta, meta) &&
           AcpJson.deepEquals(other.extra, extra));
@@ -17421,6 +17810,7 @@ final class SessionCapabilities {
     AcpJson.deepHash(delete),
     AcpJson.deepHash(additionalDirectories),
     AcpJson.deepHash(systemPrompt),
+    AcpJson.deepHash(options),
     AcpJson.deepHash(title),
     AcpJson.deepHash(meta),
     AcpJson.deepHash(extra),
@@ -17428,7 +17818,7 @@ final class SessionCapabilities {
 
   @override
   String toString() =>
-      'SessionCapabilities(prompt: $prompt, mcp: $mcp, delete: $delete, additionalDirectories: $additionalDirectories, systemPrompt: $systemPrompt, title: $title, meta: $meta)';
+      'SessionCapabilities(prompt: $prompt, mcp: $mcp, delete: $delete, additionalDirectories: $additionalDirectories, systemPrompt: $systemPrompt, options: $options, title: $title, meta: $meta)';
 }
 
 /// A boolean on/off toggle session configuration option payload.
@@ -19138,6 +19528,364 @@ final class SessionNotFoundErrorData {
   @override
   String toString() =>
       'SessionNotFoundErrorData(sessionId: $sessionId, meta: $meta)';
+}
+
+/// Capabilities for the `session/options` method.
+///
+/// Supplying `{}` means the Agent supports `session/options` and accepts initial config
+/// option values on session setup requests.
+///
+/// See protocol docs: [Checking support](https://agentclientprotocol.com/protocol/v2/session-config-options#checking-support)
+final class SessionOptionsCapabilities {
+  const SessionOptionsCapabilities({
+    this.meta,
+    this.extra = const <String, Object?>{},
+  });
+
+  factory SessionOptionsCapabilities.fromJson(
+    Object? json, [
+    String path = r'$',
+  ]) => _fromMap(AcpJson.expectMap(json, path), path);
+
+  static SessionOptionsCapabilities _fromMap(
+    Map<String, Object?> map,
+    String path, [
+    Set<String> extraIgnore = const <String>{},
+  ]) => SessionOptionsCapabilities(
+    meta: AcpJson.readOptional<Map<String, Object?>>(
+      map,
+      '_meta',
+      AcpJson.expectMap,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    extra: AcpJson.extractExtra(map, _knownKeys, extraIgnore),
+  );
+
+  static const Set<String> _knownKeys = <String>{'_meta'};
+
+  /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
+  /// metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
+  /// Implementations MUST NOT assign meaning to keys they do not recognize.
+  ///
+  /// See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/extensibility)
+  final Map<String, Object?>? meta;
+
+  /// Unrecognized JSON properties preserved for forward compatibility.
+  final Map<String, Object?> extra;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    if (meta != null) '_meta': meta!,
+  };
+
+  SessionOptionsCapabilities copyWith({
+    Object? meta = acpUnset,
+    Map<String, Object?>? extra,
+  }) => SessionOptionsCapabilities(
+    meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
+    extra: extra ?? this.extra,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SessionOptionsCapabilities &&
+          AcpJson.deepEquals(other.meta, meta) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode =>
+      Object.hash(AcpJson.deepHash(meta), AcpJson.deepHash(extra));
+
+  @override
+  String toString() => 'SessionOptionsCapabilities(meta: $meta)';
+}
+
+/// Request parameters for `session/options`, which returns the config options a session
+/// would start with, without creating or resuming it.
+///
+/// Only available if the Agent supports the `session.options` capability.
+///
+/// When it answers `session/options`, the Agent MUST NOT create or resume a session, send
+/// `session/update` notifications, add an entry to `session/list`, or change an existing
+/// session. It SHOULD NOT connect to MCP servers. It MAY start a process to learn its
+/// options, and the same rules apply to that process.
+///
+/// See protocol docs: [Querying options](https://agentclientprotocol.com/protocol/v2/session-config-options#querying-options)
+final class SessionOptionsRequest {
+  const SessionOptionsRequest({
+    required this.cwd,
+    this.additionalDirectories = const <AbsolutePath>[],
+    this.sessionId,
+    this.meta,
+    this.extra = const <String, Object?>{},
+  });
+
+  factory SessionOptionsRequest.fromJson(Object? json, [String path = r'$']) =>
+      _fromMap(AcpJson.expectMap(json, path), path);
+
+  static SessionOptionsRequest _fromMap(
+    Map<String, Object?> map,
+    String path, [
+    Set<String> extraIgnore = const <String>{},
+  ]) => SessionOptionsRequest(
+    cwd: AcpJson.readRequired<AbsolutePath>(
+      map,
+      'cwd',
+      AcpJson.expectString,
+      parentPath: path,
+    ),
+    additionalDirectories: AcpJson.readWithDefault<List<AbsolutePath>>(
+      map,
+      'additionalDirectories',
+      (v, p) =>
+          AcpJson.expectList<AbsolutePath>(v, AcpJson.expectString, path: p),
+      () => const <AbsolutePath>[],
+      parentPath: path,
+      defaultOnNull: true,
+      defaultOnError: false,
+    ),
+    sessionId: AcpJson.readOptional<SessionId>(
+      map,
+      'sessionId',
+      AcpJson.expectString,
+      parentPath: path,
+      defaultOnError: false,
+    ),
+    meta: AcpJson.readOptional<Map<String, Object?>>(
+      map,
+      '_meta',
+      AcpJson.expectMap,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    extra: AcpJson.extractExtra(map, _knownKeys, extraIgnore),
+  );
+
+  static const Set<String> _knownKeys = <String>{
+    'cwd',
+    'additionalDirectories',
+    'sessionId',
+    '_meta',
+  };
+
+  /// The working directory the session would use. Must be an absolute path.
+  final AbsolutePath cwd;
+
+  /// Additional workspace roots the session would use alongside `cwd`.
+  ///
+  /// If a Client includes `additionalDirectories`, it MUST send an array of absolute
+  /// paths. Omit the field or send `[]` to use `cwd` as the only workspace root.
+  final List<AbsolutePath> additionalDirectories;
+
+  /// An existing session to get options for.
+  ///
+  /// Optional. Omitted and `null` are equivalent and mean a new session. When present,
+  /// the Agent returns what `session/resume` with the same `cwd` and
+  /// `additionalDirectories` would return, with the same `cwd` rules. If the session
+  /// does not exist, the Agent MUST respond with `-32002`.
+  final SessionId? sessionId;
+
+  /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
+  /// metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
+  /// Implementations MUST NOT assign meaning to keys they do not recognize.
+  ///
+  /// See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/extensibility)
+  final Map<String, Object?>? meta;
+
+  /// Unrecognized JSON properties preserved for forward compatibility.
+  final Map<String, Object?> extra;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    'cwd': cwd,
+    'additionalDirectories': additionalDirectories,
+    if (sessionId != null) 'sessionId': sessionId!,
+    if (meta != null) '_meta': meta!,
+  };
+
+  SessionOptionsRequest copyWith({
+    AbsolutePath? cwd,
+    List<AbsolutePath>? additionalDirectories,
+    Object? sessionId = acpUnset,
+    Object? meta = acpUnset,
+    Map<String, Object?>? extra,
+  }) => SessionOptionsRequest(
+    cwd: cwd ?? this.cwd,
+    additionalDirectories: additionalDirectories ?? this.additionalDirectories,
+    sessionId: identical(sessionId, acpUnset)
+        ? this.sessionId
+        : sessionId as SessionId?,
+    meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
+    extra: extra ?? this.extra,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SessionOptionsRequest &&
+          AcpJson.deepEquals(other.cwd, cwd) &&
+          AcpJson.deepEquals(
+            other.additionalDirectories,
+            additionalDirectories,
+          ) &&
+          AcpJson.deepEquals(other.sessionId, sessionId) &&
+          AcpJson.deepEquals(other.meta, meta) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode => Object.hash(
+    AcpJson.deepHash(cwd),
+    AcpJson.deepHash(additionalDirectories),
+    AcpJson.deepHash(sessionId),
+    AcpJson.deepHash(meta),
+    AcpJson.deepHash(extra),
+  );
+
+  @override
+  String toString() =>
+      'SessionOptionsRequest(cwd: $cwd, additionalDirectories: $additionalDirectories, sessionId: $sessionId, meta: $meta)';
+}
+
+/// Response from `session/options`.
+///
+/// The response is a snapshot. The options a session actually starts with are the ones
+/// in the session setup response.
+///
+/// See protocol docs: [Querying options](https://agentclientprotocol.com/protocol/v2/session-config-options#querying-options)
+final class SessionOptionsResponse {
+  const SessionOptionsResponse({
+    this.configOptions,
+    this.availableCommands,
+    this.meta,
+    this.extra = const <String, Object?>{},
+  });
+
+  factory SessionOptionsResponse.fromJson(Object? json, [String path = r'$']) =>
+      _fromMap(AcpJson.expectMap(json, path), path);
+
+  static SessionOptionsResponse _fromMap(
+    Map<String, Object?> map,
+    String path, [
+    Set<String> extraIgnore = const <String>{},
+  ]) => SessionOptionsResponse(
+    configOptions: AcpJson.readOptional<List<SessionConfigOption>>(
+      map,
+      'configOptions',
+      (v, p) => AcpJson.expectList<SessionConfigOption>(
+        v,
+        SessionConfigOption.fromJson,
+        path: p,
+        skipInvalidItems: true,
+      ),
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    availableCommands: AcpJson.readOptional<List<AvailableCommand>>(
+      map,
+      'availableCommands',
+      (v, p) => AcpJson.expectList<AvailableCommand>(
+        v,
+        AvailableCommand.fromJson,
+        path: p,
+        skipInvalidItems: true,
+      ),
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    meta: AcpJson.readOptional<Map<String, Object?>>(
+      map,
+      '_meta',
+      AcpJson.expectMap,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    extra: AcpJson.extractExtra(map, _knownKeys, extraIgnore),
+  );
+
+  static const Set<String> _knownKeys = <String>{
+    'configOptions',
+    'availableCommands',
+    '_meta',
+  };
+
+  /// The config options the session would start with. They follow the same rules as
+  /// `configOptions` in the `session/new` response.
+  ///
+  /// Optional. Omitted or empty means no config options are advertised.
+  /// Senders MUST use an array, not `null`.
+  final List<SessionConfigOption>? configOptions;
+
+  /// Commands the Agent knows the session would have.
+  ///
+  /// Optional. Omitted or empty means no commands are advertised.
+  /// Senders MUST use an array, not `null`.
+  ///
+  /// The list is advisory. Agents MAY return a partial list. Clients MUST use the
+  /// commands from the `session/new` or `session/resume` response and later
+  /// `available_commands_update` notifications for the session itself.
+  final List<AvailableCommand>? availableCommands;
+
+  /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
+  /// metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
+  /// Implementations MUST NOT assign meaning to keys they do not recognize.
+  ///
+  /// See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/extensibility)
+  final Map<String, Object?>? meta;
+
+  /// Unrecognized JSON properties preserved for forward compatibility.
+  final Map<String, Object?> extra;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    if (configOptions != null)
+      'configOptions': configOptions!
+          .map<Object?>((item) => item.toJson())
+          .toList(),
+    if (availableCommands != null)
+      'availableCommands': availableCommands!
+          .map<Object?>((item) => item.toJson())
+          .toList(),
+    if (meta != null) '_meta': meta!,
+  };
+
+  SessionOptionsResponse copyWith({
+    Object? configOptions = acpUnset,
+    Object? availableCommands = acpUnset,
+    Object? meta = acpUnset,
+    Map<String, Object?>? extra,
+  }) => SessionOptionsResponse(
+    configOptions: identical(configOptions, acpUnset)
+        ? this.configOptions
+        : configOptions as List<SessionConfigOption>?,
+    availableCommands: identical(availableCommands, acpUnset)
+        ? this.availableCommands
+        : availableCommands as List<AvailableCommand>?,
+    meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
+    extra: extra ?? this.extra,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SessionOptionsResponse &&
+          AcpJson.deepEquals(other.configOptions, configOptions) &&
+          AcpJson.deepEquals(other.availableCommands, availableCommands) &&
+          AcpJson.deepEquals(other.meta, meta) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode => Object.hash(
+    AcpJson.deepHash(configOptions),
+    AcpJson.deepHash(availableCommands),
+    AcpJson.deepHash(meta),
+    AcpJson.deepHash(extra),
+  );
+
+  @override
+  String toString() =>
+      'SessionOptionsResponse(configOptions: $configOptions, availableCommands: $availableCommands, meta: $meta)';
 }
 
 /// A display-only reference to another session that this tool call operates on,

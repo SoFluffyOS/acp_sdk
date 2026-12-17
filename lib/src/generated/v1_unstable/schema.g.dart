@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: agentclientprotocol/agent-client-protocol @ schema-v1.37.0 (unstable)
+// Source: agentclientprotocol/agent-client-protocol @ schema-v1.39.0 (unstable)
 // ignore_for_file: lines_longer_than_80_chars, unused_element,
 // ignore_for_file: unnecessary_cast, avoid_catching_errors,
 // ignore_for_file: prefer_const_constructors, non_constant_identifier_names,
@@ -3774,6 +3774,7 @@ final class ClientSessionCapabilities {
     this.notices,
     this.promptSuggestions,
     this.cursors,
+    this.tokenUsage,
     this.meta,
     this.extra = const <String, Object?>{},
   });
@@ -3823,6 +3824,13 @@ final class ClientSessionCapabilities {
       parentPath: path,
       defaultOnError: true,
     ),
+    tokenUsage: AcpJson.readOptional<TokenUsageCapabilities>(
+      map,
+      'tokenUsage',
+      AcpJson.expectMap,
+      parentPath: path,
+      defaultOnError: true,
+    ),
     meta: AcpJson.readOptional<Map<String, Object?>>(
       map,
       '_meta',
@@ -3839,6 +3847,7 @@ final class ClientSessionCapabilities {
     'notices',
     'promptSuggestions',
     'cursors',
+    'tokenUsage',
     '_meta',
   };
 
@@ -3879,6 +3888,16 @@ final class ClientSessionCapabilities {
   /// Supplying `{}` means the client handles `cursor_update`.
   final SessionCursorsCapabilities? cursors;
 
+  /// **UNSTABLE**
+  ///
+  /// This capability is not part of the spec yet, and may be removed or changed at any point.
+  ///
+  /// Support for `token_usage` session updates.
+  ///
+  /// Optional. Omitted and `null` are equivalent and mean the Client does not advertise support.
+  /// Supplying `{}` means the Client handles `token_usage`.
+  final TokenUsageCapabilities? tokenUsage;
+
   /// The _meta property is reserved by ACP to allow clients and agents to attach additional
   /// metadata to their interactions. Implementations MUST NOT make assumptions about values at
   /// these keys.
@@ -3897,6 +3916,7 @@ final class ClientSessionCapabilities {
     if (promptSuggestions != null)
       'promptSuggestions': promptSuggestions!.toJson(),
     if (cursors != null) 'cursors': cursors!,
+    if (tokenUsage != null) 'tokenUsage': tokenUsage!,
     if (meta != null) '_meta': meta!,
   };
 
@@ -3906,6 +3926,7 @@ final class ClientSessionCapabilities {
     Object? notices = acpUnset,
     Object? promptSuggestions = acpUnset,
     Object? cursors = acpUnset,
+    Object? tokenUsage = acpUnset,
     Object? meta = acpUnset,
     Map<String, Object?>? extra,
   }) => ClientSessionCapabilities(
@@ -3924,6 +3945,9 @@ final class ClientSessionCapabilities {
     cursors: identical(cursors, acpUnset)
         ? this.cursors
         : cursors as SessionCursorsCapabilities?,
+    tokenUsage: identical(tokenUsage, acpUnset)
+        ? this.tokenUsage
+        : tokenUsage as TokenUsageCapabilities?,
     meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
     extra: extra ?? this.extra,
   );
@@ -3937,6 +3961,7 @@ final class ClientSessionCapabilities {
           AcpJson.deepEquals(other.notices, notices) &&
           AcpJson.deepEquals(other.promptSuggestions, promptSuggestions) &&
           AcpJson.deepEquals(other.cursors, cursors) &&
+          AcpJson.deepEquals(other.tokenUsage, tokenUsage) &&
           AcpJson.deepEquals(other.meta, meta) &&
           AcpJson.deepEquals(other.extra, extra));
 
@@ -3947,13 +3972,14 @@ final class ClientSessionCapabilities {
     AcpJson.deepHash(notices),
     AcpJson.deepHash(promptSuggestions),
     AcpJson.deepHash(cursors),
+    AcpJson.deepHash(tokenUsage),
     AcpJson.deepHash(meta),
     AcpJson.deepHash(extra),
   );
 
   @override
   String toString() =>
-      'ClientSessionCapabilities(compaction: $compaction, configOptions: $configOptions, notices: $notices, promptSuggestions: $promptSuggestions, cursors: $cursors, meta: $meta)';
+      'ClientSessionCapabilities(compaction: $compaction, configOptions: $configOptions, notices: $notices, promptSuggestions: $promptSuggestions, cursors: $cursors, tokenUsage: $tokenUsage, meta: $meta)';
 }
 
 /// Request parameters for closing an active session.
@@ -5955,6 +5981,245 @@ final class CreateTerminalResponse {
   @override
   String toString() =>
       'CreateTerminalResponse(terminalId: $terminalId, meta: $meta)';
+}
+
+/// **UNSTABLE**
+///
+/// This capability is not part of the spec yet, and may be removed or changed at any point.
+///
+/// The running total of tokens for a session and its subagents.
+///
+/// It has the same token count fields as `Usage`. The optional `models` list splits
+/// the total by model.
+///
+/// The total covers the model calls that the Agent knows of for the session and its
+/// subagents, counted from a point the Agent chooses. Agents MUST NOT include sessions
+/// other than this session and its subagents. A value lower than the previous one
+/// means the Agent reset its total.
+///
+/// Each value replaces the previous one as a whole. Clients MUST NOT add up successive
+/// values, add `token_usage` values to them, or add a child session's value to an
+/// ancestor's, which already includes it.
+///
+/// See the [Token Usage RFD](https://agentclientprotocol.com/rfds/token-usage).
+final class CumulativeUsage {
+  const CumulativeUsage({
+    required this.totalTokens,
+    this.inputTokens,
+    this.outputTokens,
+    this.thoughtTokens,
+    this.cachedReadTokens,
+    this.cachedWriteTokens,
+    this.meta,
+    this.models,
+    this.extra = const <String, Object?>{},
+  });
+
+  factory CumulativeUsage.fromJson(Object? json, [String path = r'$']) =>
+      _fromMap(AcpJson.expectMap(json, path), path);
+
+  static CumulativeUsage _fromMap(
+    Map<String, Object?> map,
+    String path, [
+    Set<String> extraIgnore = const <String>{},
+  ]) => CumulativeUsage(
+    totalTokens: AcpJson.readRequired<int>(
+      map,
+      'totalTokens',
+      AcpJson.expectInt,
+      parentPath: path,
+    ),
+    inputTokens: AcpJson.readOptional<int>(
+      map,
+      'inputTokens',
+      AcpJson.expectInt,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    outputTokens: AcpJson.readOptional<int>(
+      map,
+      'outputTokens',
+      AcpJson.expectInt,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    thoughtTokens: AcpJson.readOptional<int>(
+      map,
+      'thoughtTokens',
+      AcpJson.expectInt,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    cachedReadTokens: AcpJson.readOptional<int>(
+      map,
+      'cachedReadTokens',
+      AcpJson.expectInt,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    cachedWriteTokens: AcpJson.readOptional<int>(
+      map,
+      'cachedWriteTokens',
+      AcpJson.expectInt,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    meta: AcpJson.readOptional<Map<String, Object?>>(
+      map,
+      '_meta',
+      AcpJson.expectMap,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    models: AcpJson.readOptional<List<ModelUsage>>(
+      map,
+      'models',
+      (v, p) => AcpJson.expectList<ModelUsage>(v, ModelUsage.fromJson, path: p),
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    extra: AcpJson.extractExtra(map, _knownKeys, extraIgnore),
+  );
+
+  static const Set<String> _knownKeys = <String>{
+    'totalTokens',
+    'inputTokens',
+    'outputTokens',
+    'thoughtTokens',
+    'cachedReadTokens',
+    'cachedWriteTokens',
+    '_meta',
+    'models',
+  };
+
+  /// All tokens processed: input plus output.
+  ///
+  /// Required and non-null. An Agent that sends both `inputTokens` and `outputTokens`
+  /// MUST send a `totalTokens` equal to their sum.
+  final int totalTokens;
+
+  /// All input tokens, including cached input. Part of `totalTokens`.
+  ///
+  /// Optional. Omitted and `null` are equivalent and mean the Agent is not reporting this count.
+  /// Agents SHOULD send it when they know it.
+  final int? inputTokens;
+
+  /// All generated tokens, including reasoning. Part of `totalTokens`.
+  ///
+  /// Optional. Omitted and `null` are equivalent and mean the Agent is not reporting this count.
+  /// Agents SHOULD send it when they know it.
+  final int? outputTokens;
+
+  /// Output tokens spent on thoughts or reasoning. Part of `outputTokens`.
+  ///
+  /// Optional. Omitted and `null` are equivalent and mean the Agent is not reporting this count.
+  final int? thoughtTokens;
+
+  /// Input tokens read from the prompt cache. Part of `inputTokens`.
+  ///
+  /// Optional. Omitted and `null` are equivalent and mean the Agent is not reporting this count.
+  final int? cachedReadTokens;
+
+  /// Input tokens written to the prompt cache. Part of `inputTokens`.
+  ///
+  /// Optional. Omitted and `null` are equivalent and mean the Agent is not reporting this count.
+  final int? cachedWriteTokens;
+
+  /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
+  /// metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
+  /// Implementations MUST NOT assign meaning to keys they do not recognize.
+  ///
+  /// See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility)
+  final Map<String, Object?>? meta;
+
+  /// The total, split by model.
+  ///
+  /// Optional. Omitted and `null` are equivalent and mean the Agent is not reporting the
+  /// split. Each model has one entry, and Agents MUST NOT count the same tokens in more
+  /// than one entry. The entries add up to the total, or to less when the Agent does not
+  /// know which model used some of the tokens.
+  final List<ModelUsage>? models;
+
+  /// Unrecognized JSON properties preserved for forward compatibility.
+  final Map<String, Object?> extra;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    'totalTokens': totalTokens,
+    if (inputTokens != null) 'inputTokens': inputTokens!,
+    if (outputTokens != null) 'outputTokens': outputTokens!,
+    if (thoughtTokens != null) 'thoughtTokens': thoughtTokens!,
+    if (cachedReadTokens != null) 'cachedReadTokens': cachedReadTokens!,
+    if (cachedWriteTokens != null) 'cachedWriteTokens': cachedWriteTokens!,
+    if (meta != null) '_meta': meta!,
+    if (models != null)
+      'models': models!.map<Object?>((item) => item.toJson()).toList(),
+  };
+
+  CumulativeUsage copyWith({
+    int? totalTokens,
+    Object? inputTokens = acpUnset,
+    Object? outputTokens = acpUnset,
+    Object? thoughtTokens = acpUnset,
+    Object? cachedReadTokens = acpUnset,
+    Object? cachedWriteTokens = acpUnset,
+    Object? meta = acpUnset,
+    Object? models = acpUnset,
+    Map<String, Object?>? extra,
+  }) => CumulativeUsage(
+    totalTokens: totalTokens ?? this.totalTokens,
+    inputTokens: identical(inputTokens, acpUnset)
+        ? this.inputTokens
+        : inputTokens as int?,
+    outputTokens: identical(outputTokens, acpUnset)
+        ? this.outputTokens
+        : outputTokens as int?,
+    thoughtTokens: identical(thoughtTokens, acpUnset)
+        ? this.thoughtTokens
+        : thoughtTokens as int?,
+    cachedReadTokens: identical(cachedReadTokens, acpUnset)
+        ? this.cachedReadTokens
+        : cachedReadTokens as int?,
+    cachedWriteTokens: identical(cachedWriteTokens, acpUnset)
+        ? this.cachedWriteTokens
+        : cachedWriteTokens as int?,
+    meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
+    models: identical(models, acpUnset)
+        ? this.models
+        : models as List<ModelUsage>?,
+    extra: extra ?? this.extra,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CumulativeUsage &&
+          AcpJson.deepEquals(other.totalTokens, totalTokens) &&
+          AcpJson.deepEquals(other.inputTokens, inputTokens) &&
+          AcpJson.deepEquals(other.outputTokens, outputTokens) &&
+          AcpJson.deepEquals(other.thoughtTokens, thoughtTokens) &&
+          AcpJson.deepEquals(other.cachedReadTokens, cachedReadTokens) &&
+          AcpJson.deepEquals(other.cachedWriteTokens, cachedWriteTokens) &&
+          AcpJson.deepEquals(other.meta, meta) &&
+          AcpJson.deepEquals(other.models, models) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode => Object.hash(
+    AcpJson.deepHash(totalTokens),
+    AcpJson.deepHash(inputTokens),
+    AcpJson.deepHash(outputTokens),
+    AcpJson.deepHash(thoughtTokens),
+    AcpJson.deepHash(cachedReadTokens),
+    AcpJson.deepHash(cachedWriteTokens),
+    AcpJson.deepHash(meta),
+    AcpJson.deepHash(models),
+    AcpJson.deepHash(extra),
+  );
+
+  @override
+  String toString() =>
+      'CumulativeUsage(totalTokens: $totalTokens, inputTokens: $inputTokens, outputTokens: $outputTokens, thoughtTokens: $thoughtTokens, cachedReadTokens: $cachedReadTokens, cachedWriteTokens: $cachedWriteTokens, meta: $meta, models: $models)';
 }
 
 /// The current mode of the session has changed
@@ -9647,7 +9912,7 @@ extension type const ErrorCode(int value) {
   /// **Resource not found**: A given resource, such as a session or file, was not found.
   static const ErrorCode resourceNotFound = ErrorCode(-32002);
 
-  /// **Quota exceeded**: A quota limit was reached. The error data is a `QuotaExceededErrorData`.
+  /// **Quota exceeded**: A quota limit was reached. Its `data` can carry `poolId`, `meterId`, and `resetsAt`.
   ///
   /// **UNSTABLE**
   ///
@@ -9880,8 +10145,8 @@ final class FileSystemCapabilities {
 ///
 /// Request parameters for forking an existing session.
 ///
-/// Creates a new session based on the context of an existing one, allowing
-/// operations like generating summaries without affecting the original session's history.
+/// Creates a new session from the history of an existing one. The source session
+/// does not change.
 ///
 /// Only available if the Agent supports the `sessionCapabilities.fork` capability.
 final class ForkSessionRequest {
@@ -10026,13 +10291,9 @@ final class ForkSessionRequest {
   /// for the source session.
   final SystemPrompt? systemPrompt;
 
-  /// **UNSTABLE**
-  ///
-  /// This capability is not part of the spec yet, and may be removed or changed at any point.
-  ///
   /// Initial values for the forked session's configuration options.
   ///
-  /// Clients MUST send `configOptions` only when the Agent advertises
+  /// Clients MUST NOT send `configOptions` unless the Agent advertises
   /// `sessionCapabilities.options`. When they include the field, they MUST send an
   /// array. Omit it or send `[]` to use the configuration the fork would otherwise start
   /// with.
@@ -10040,13 +10301,15 @@ final class ForkSessionRequest {
   /// The Agent applies the entries in order to the fork's starting configuration, as if
   /// the Client had called `session/set_config_option` once per entry after setup.
   ///
-  /// The Agent returns `-32602` (Invalid params) for a malformed entry or a duplicate
-  /// `configId`. It MUST ignore an entry if the `configId` is unknown, the `type` does
-  /// not match the option, or the option does not accept the value at that point.
+  /// The Agent MUST reject the request with `-32602` (Invalid params) if an entry does not
+  /// match the schema or two entries have the same `configId`. It MUST ignore an entry if
+  /// the `configId` is unknown, the `type` does not match the option, or the option does
+  /// not accept the value at that point.
   ///
-  /// The response reports the resulting values in `configOptions`. The Agent SHOULD NOT
-  /// send `config_option_update` notifications for these entries. It SHOULD NOT send
-  /// other `session/update` notifications caused by these entries before it responds.
+  /// The Agent MUST return the values the session actually has in `configOptions` in the
+  /// response. It SHOULD NOT send `config_option_update` notifications for these entries.
+  /// It SHOULD NOT send other `session/update` notifications caused by these entries
+  /// before it responds.
   final List<InitialSessionConfigOption> configOptions;
 
   /// The _meta property is reserved by ACP to allow clients and agents to attach additional
@@ -10139,6 +10402,9 @@ final class ForkSessionRequest {
 /// This capability is not part of the spec yet, and may be removed or changed at any point.
 ///
 /// Response from forking an existing session.
+///
+/// The new session is active once the Agent responds. The response carries none
+/// of the copied history. A Client that shows it calls `session/load` for the new session.
 final class ForkSessionResponse {
   const ForkSessionResponse({
     required this.sessionId,
@@ -10373,11 +10639,6 @@ final class HttpHeader {
 sealed class IdleStateUpdate {
   const IdleStateUpdate();
 
-  /// **UNSTABLE** Token usage for completed foreground work.
-  ///
-  /// Optional. Omitted or `null` means not reported.
-  Usage? get usage;
-
   /// The _meta property is reserved by ACP for additional metadata.
   /// Implementations MUST NOT make assumptions about values at these keys.
   /// Optional. Omitted and `null` mean no metadata for this state snapshot.
@@ -10417,7 +10678,6 @@ sealed class IdleStateUpdate {
 /// The work ended successfully.
 final class IdleStateUpdateEndTurn extends IdleStateUpdate {
   const IdleStateUpdateEndTurn({
-    this.usage,
     this.meta,
     this.extra = const <String, Object?>{},
   });
@@ -10425,13 +10685,6 @@ final class IdleStateUpdateEndTurn extends IdleStateUpdate {
   factory IdleStateUpdateEndTurn.fromJson(Object? json, [String path = r'$']) {
     final map = AcpJson.expectMap(json, path);
     return IdleStateUpdateEndTurn(
-      usage: AcpJson.readOptional<Usage>(
-        map,
-        'usage',
-        Usage.fromJson,
-        parentPath: path,
-        defaultOnError: true,
-      ),
       meta: AcpJson.readOptional<Map<String, Object?>>(
         map,
         '_meta',
@@ -10443,14 +10696,8 @@ final class IdleStateUpdateEndTurn extends IdleStateUpdate {
     );
   }
 
-  static const Set<String> _knownKeys = <String>{
-    'stopReason',
-    'usage',
-    '_meta',
-  };
+  static const Set<String> _knownKeys = <String>{'stopReason', '_meta'};
 
-  @override
-  final Usage? usage;
   @override
   final Map<String, Object?>? meta;
   final Map<String, Object?> extra;
@@ -10461,7 +10708,6 @@ final class IdleStateUpdateEndTurn extends IdleStateUpdate {
   @override
   Map<String, Object?> toJson() => <String, Object?>{
     if (extra.isNotEmpty) ...extra,
-    if (usage != null) 'usage': usage!.toJson(),
     if (meta != null) '_meta': meta!,
     'stopReason': 'end_turn',
   };
@@ -10470,26 +10716,20 @@ final class IdleStateUpdateEndTurn extends IdleStateUpdate {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is IdleStateUpdateEndTurn &&
-          AcpJson.deepEquals(other.usage, usage) &&
           AcpJson.deepEquals(other.meta, meta) &&
           AcpJson.deepEquals(other.extra, extra));
 
   @override
-  int get hashCode => Object.hash(
-    AcpJson.deepHash(usage),
-    AcpJson.deepHash(meta),
-    AcpJson.deepHash(extra),
-  );
+  int get hashCode =>
+      Object.hash(AcpJson.deepHash(meta), AcpJson.deepHash(extra));
 
   @override
-  String toString() =>
-      'IdleStateUpdateEndTurn(usage: $usage, meta: $meta, extra: $extra)';
+  String toString() => 'IdleStateUpdateEndTurn(meta: $meta, extra: $extra)';
 }
 
 /// The work ended because the agent reached the maximum number of tokens.
 final class IdleStateUpdateMaxTokens extends IdleStateUpdate {
   const IdleStateUpdateMaxTokens({
-    this.usage,
     this.meta,
     this.extra = const <String, Object?>{},
   });
@@ -10500,13 +10740,6 @@ final class IdleStateUpdateMaxTokens extends IdleStateUpdate {
   ]) {
     final map = AcpJson.expectMap(json, path);
     return IdleStateUpdateMaxTokens(
-      usage: AcpJson.readOptional<Usage>(
-        map,
-        'usage',
-        Usage.fromJson,
-        parentPath: path,
-        defaultOnError: true,
-      ),
       meta: AcpJson.readOptional<Map<String, Object?>>(
         map,
         '_meta',
@@ -10518,14 +10751,8 @@ final class IdleStateUpdateMaxTokens extends IdleStateUpdate {
     );
   }
 
-  static const Set<String> _knownKeys = <String>{
-    'stopReason',
-    'usage',
-    '_meta',
-  };
+  static const Set<String> _knownKeys = <String>{'stopReason', '_meta'};
 
-  @override
-  final Usage? usage;
   @override
   final Map<String, Object?>? meta;
   final Map<String, Object?> extra;
@@ -10536,7 +10763,6 @@ final class IdleStateUpdateMaxTokens extends IdleStateUpdate {
   @override
   Map<String, Object?> toJson() => <String, Object?>{
     if (extra.isNotEmpty) ...extra,
-    if (usage != null) 'usage': usage!.toJson(),
     if (meta != null) '_meta': meta!,
     'stopReason': 'max_tokens',
   };
@@ -10545,27 +10771,21 @@ final class IdleStateUpdateMaxTokens extends IdleStateUpdate {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is IdleStateUpdateMaxTokens &&
-          AcpJson.deepEquals(other.usage, usage) &&
           AcpJson.deepEquals(other.meta, meta) &&
           AcpJson.deepEquals(other.extra, extra));
 
   @override
-  int get hashCode => Object.hash(
-    AcpJson.deepHash(usage),
-    AcpJson.deepHash(meta),
-    AcpJson.deepHash(extra),
-  );
+  int get hashCode =>
+      Object.hash(AcpJson.deepHash(meta), AcpJson.deepHash(extra));
 
   @override
-  String toString() =>
-      'IdleStateUpdateMaxTokens(usage: $usage, meta: $meta, extra: $extra)';
+  String toString() => 'IdleStateUpdateMaxTokens(meta: $meta, extra: $extra)';
 }
 
 /// The work ended because the agent reached the maximum number of allowed
 /// agent requests.
 final class IdleStateUpdateMaxTurnRequests extends IdleStateUpdate {
   const IdleStateUpdateMaxTurnRequests({
-    this.usage,
     this.meta,
     this.extra = const <String, Object?>{},
   });
@@ -10576,13 +10796,6 @@ final class IdleStateUpdateMaxTurnRequests extends IdleStateUpdate {
   ]) {
     final map = AcpJson.expectMap(json, path);
     return IdleStateUpdateMaxTurnRequests(
-      usage: AcpJson.readOptional<Usage>(
-        map,
-        'usage',
-        Usage.fromJson,
-        parentPath: path,
-        defaultOnError: true,
-      ),
       meta: AcpJson.readOptional<Map<String, Object?>>(
         map,
         '_meta',
@@ -10594,14 +10807,8 @@ final class IdleStateUpdateMaxTurnRequests extends IdleStateUpdate {
     );
   }
 
-  static const Set<String> _knownKeys = <String>{
-    'stopReason',
-    'usage',
-    '_meta',
-  };
+  static const Set<String> _knownKeys = <String>{'stopReason', '_meta'};
 
-  @override
-  final Usage? usage;
   @override
   final Map<String, Object?>? meta;
   final Map<String, Object?> extra;
@@ -10612,7 +10819,6 @@ final class IdleStateUpdateMaxTurnRequests extends IdleStateUpdate {
   @override
   Map<String, Object?> toJson() => <String, Object?>{
     if (extra.isNotEmpty) ...extra,
-    if (usage != null) 'usage': usage!.toJson(),
     if (meta != null) '_meta': meta!,
     'stopReason': 'max_turn_requests',
   };
@@ -10621,26 +10827,21 @@ final class IdleStateUpdateMaxTurnRequests extends IdleStateUpdate {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is IdleStateUpdateMaxTurnRequests &&
-          AcpJson.deepEquals(other.usage, usage) &&
           AcpJson.deepEquals(other.meta, meta) &&
           AcpJson.deepEquals(other.extra, extra));
 
   @override
-  int get hashCode => Object.hash(
-    AcpJson.deepHash(usage),
-    AcpJson.deepHash(meta),
-    AcpJson.deepHash(extra),
-  );
+  int get hashCode =>
+      Object.hash(AcpJson.deepHash(meta), AcpJson.deepHash(extra));
 
   @override
   String toString() =>
-      'IdleStateUpdateMaxTurnRequests(usage: $usage, meta: $meta, extra: $extra)';
+      'IdleStateUpdateMaxTurnRequests(meta: $meta, extra: $extra)';
 }
 
 /// The work ended because the agent refused to continue.
 final class IdleStateUpdateRefusal extends IdleStateUpdate {
   const IdleStateUpdateRefusal({
-    this.usage,
     this.meta,
     this.extra = const <String, Object?>{},
   });
@@ -10648,13 +10849,6 @@ final class IdleStateUpdateRefusal extends IdleStateUpdate {
   factory IdleStateUpdateRefusal.fromJson(Object? json, [String path = r'$']) {
     final map = AcpJson.expectMap(json, path);
     return IdleStateUpdateRefusal(
-      usage: AcpJson.readOptional<Usage>(
-        map,
-        'usage',
-        Usage.fromJson,
-        parentPath: path,
-        defaultOnError: true,
-      ),
       meta: AcpJson.readOptional<Map<String, Object?>>(
         map,
         '_meta',
@@ -10666,14 +10860,8 @@ final class IdleStateUpdateRefusal extends IdleStateUpdate {
     );
   }
 
-  static const Set<String> _knownKeys = <String>{
-    'stopReason',
-    'usage',
-    '_meta',
-  };
+  static const Set<String> _knownKeys = <String>{'stopReason', '_meta'};
 
-  @override
-  final Usage? usage;
   @override
   final Map<String, Object?>? meta;
   final Map<String, Object?> extra;
@@ -10684,7 +10872,6 @@ final class IdleStateUpdateRefusal extends IdleStateUpdate {
   @override
   Map<String, Object?> toJson() => <String, Object?>{
     if (extra.isNotEmpty) ...extra,
-    if (usage != null) 'usage': usage!.toJson(),
     if (meta != null) '_meta': meta!,
     'stopReason': 'refusal',
   };
@@ -10693,26 +10880,20 @@ final class IdleStateUpdateRefusal extends IdleStateUpdate {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is IdleStateUpdateRefusal &&
-          AcpJson.deepEquals(other.usage, usage) &&
           AcpJson.deepEquals(other.meta, meta) &&
           AcpJson.deepEquals(other.extra, extra));
 
   @override
-  int get hashCode => Object.hash(
-    AcpJson.deepHash(usage),
-    AcpJson.deepHash(meta),
-    AcpJson.deepHash(extra),
-  );
+  int get hashCode =>
+      Object.hash(AcpJson.deepHash(meta), AcpJson.deepHash(extra));
 
   @override
-  String toString() =>
-      'IdleStateUpdateRefusal(usage: $usage, meta: $meta, extra: $extra)';
+  String toString() => 'IdleStateUpdateRefusal(meta: $meta, extra: $extra)';
 }
 
 /// The work was cancelled.
 final class IdleStateUpdateCancelled extends IdleStateUpdate {
   const IdleStateUpdateCancelled({
-    this.usage,
     this.meta,
     this.extra = const <String, Object?>{},
   });
@@ -10723,13 +10904,6 @@ final class IdleStateUpdateCancelled extends IdleStateUpdate {
   ]) {
     final map = AcpJson.expectMap(json, path);
     return IdleStateUpdateCancelled(
-      usage: AcpJson.readOptional<Usage>(
-        map,
-        'usage',
-        Usage.fromJson,
-        parentPath: path,
-        defaultOnError: true,
-      ),
       meta: AcpJson.readOptional<Map<String, Object?>>(
         map,
         '_meta',
@@ -10741,14 +10915,8 @@ final class IdleStateUpdateCancelled extends IdleStateUpdate {
     );
   }
 
-  static const Set<String> _knownKeys = <String>{
-    'stopReason',
-    'usage',
-    '_meta',
-  };
+  static const Set<String> _knownKeys = <String>{'stopReason', '_meta'};
 
-  @override
-  final Usage? usage;
   @override
   final Map<String, Object?>? meta;
   final Map<String, Object?> extra;
@@ -10759,7 +10927,6 @@ final class IdleStateUpdateCancelled extends IdleStateUpdate {
   @override
   Map<String, Object?> toJson() => <String, Object?>{
     if (extra.isNotEmpty) ...extra,
-    if (usage != null) 'usage': usage!.toJson(),
     if (meta != null) '_meta': meta!,
     'stopReason': 'cancelled',
   };
@@ -10768,26 +10935,20 @@ final class IdleStateUpdateCancelled extends IdleStateUpdate {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is IdleStateUpdateCancelled &&
-          AcpJson.deepEquals(other.usage, usage) &&
           AcpJson.deepEquals(other.meta, meta) &&
           AcpJson.deepEquals(other.extra, extra));
 
   @override
-  int get hashCode => Object.hash(
-    AcpJson.deepHash(usage),
-    AcpJson.deepHash(meta),
-    AcpJson.deepHash(extra),
-  );
+  int get hashCode =>
+      Object.hash(AcpJson.deepHash(meta), AcpJson.deepHash(extra));
 
   @override
-  String toString() =>
-      'IdleStateUpdateCancelled(usage: $usage, meta: $meta, extra: $extra)';
+  String toString() => 'IdleStateUpdateCancelled(meta: $meta, extra: $extra)';
 }
 
 /// The work ended because something failed.
 final class IdleStateUpdateError extends IdleStateUpdate {
   const IdleStateUpdateError({
-    this.usage,
     this.meta,
     required this.value,
     this.extra = const <String, Object?>{},
@@ -10796,13 +10957,6 @@ final class IdleStateUpdateError extends IdleStateUpdate {
   factory IdleStateUpdateError.fromJson(Object? json, [String path = r'$']) {
     final map = AcpJson.expectMap(json, path);
     return IdleStateUpdateError(
-      usage: AcpJson.readOptional<Usage>(
-        map,
-        'usage',
-        Usage.fromJson,
-        parentPath: path,
-        defaultOnError: true,
-      ),
       meta: AcpJson.readOptional<Map<String, Object?>>(
         map,
         '_meta',
@@ -10814,14 +10968,8 @@ final class IdleStateUpdateError extends IdleStateUpdate {
     );
   }
 
-  static const Set<String> _delegatedOmitKeys = <String>{
-    'stopReason',
-    'usage',
-    '_meta',
-  };
+  static const Set<String> _delegatedOmitKeys = <String>{'stopReason', '_meta'};
 
-  @override
-  final Usage? usage;
   @override
   final Map<String, Object?>? meta;
   final ErrorStopReason value;
@@ -10834,7 +10982,6 @@ final class IdleStateUpdateError extends IdleStateUpdate {
   Map<String, Object?> toJson() => <String, Object?>{
     if (extra.isNotEmpty) ...extra,
     ...value.toJson(),
-    if (usage != null) 'usage': usage!.toJson(),
     if (meta != null) '_meta': meta!,
     'stopReason': 'error',
   };
@@ -10843,14 +10990,12 @@ final class IdleStateUpdateError extends IdleStateUpdate {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is IdleStateUpdateError &&
-          AcpJson.deepEquals(other.usage, usage) &&
           AcpJson.deepEquals(other.meta, meta) &&
           AcpJson.deepEquals(other.value, value) &&
           AcpJson.deepEquals(other.extra, extra));
 
   @override
   int get hashCode => Object.hash(
-    AcpJson.deepHash(usage),
     AcpJson.deepHash(meta),
     AcpJson.deepHash(value),
     AcpJson.deepHash(extra),
@@ -10858,13 +11003,12 @@ final class IdleStateUpdateError extends IdleStateUpdate {
 
   @override
   String toString() =>
-      'IdleStateUpdateError(usage: $usage, meta: $meta, value: $value, extra: $extra)';
+      'IdleStateUpdateError(meta: $meta, value: $value, extra: $extra)';
 }
 
 /// No stop reason: `stopReason` is omitted or `null`.
 final class IdleStateUpdateNone extends IdleStateUpdate {
   const IdleStateUpdateNone({
-    this.usage,
     this.meta,
     this.extra = const <String, Object?>{},
   });
@@ -10872,13 +11016,6 @@ final class IdleStateUpdateNone extends IdleStateUpdate {
   factory IdleStateUpdateNone.fromJson(Object? json, [String path = r'$']) {
     final map = AcpJson.expectMap(json, path);
     return IdleStateUpdateNone(
-      usage: AcpJson.readOptional<Usage>(
-        map,
-        'usage',
-        Usage.fromJson,
-        parentPath: path,
-        defaultOnError: true,
-      ),
       meta: AcpJson.readOptional<Map<String, Object?>>(
         map,
         '_meta',
@@ -10890,14 +11027,8 @@ final class IdleStateUpdateNone extends IdleStateUpdate {
     );
   }
 
-  static const Set<String> _knownKeys = <String>{
-    'stopReason',
-    'usage',
-    '_meta',
-  };
+  static const Set<String> _knownKeys = <String>{'stopReason', '_meta'};
 
-  @override
-  final Usage? usage;
   @override
   final Map<String, Object?>? meta;
   final Map<String, Object?> extra;
@@ -10908,7 +11039,6 @@ final class IdleStateUpdateNone extends IdleStateUpdate {
   @override
   Map<String, Object?> toJson() => <String, Object?>{
     if (extra.isNotEmpty) ...extra,
-    if (usage != null) 'usage': usage!.toJson(),
     if (meta != null) '_meta': meta!,
   };
 
@@ -10916,26 +11046,20 @@ final class IdleStateUpdateNone extends IdleStateUpdate {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is IdleStateUpdateNone &&
-          AcpJson.deepEquals(other.usage, usage) &&
           AcpJson.deepEquals(other.meta, meta) &&
           AcpJson.deepEquals(other.extra, extra));
 
   @override
-  int get hashCode => Object.hash(
-    AcpJson.deepHash(usage),
-    AcpJson.deepHash(meta),
-    AcpJson.deepHash(extra),
-  );
+  int get hashCode =>
+      Object.hash(AcpJson.deepHash(meta), AcpJson.deepHash(extra));
 
   @override
-  String toString() =>
-      'IdleStateUpdateNone(usage: $usage, meta: $meta, extra: $extra)';
+  String toString() => 'IdleStateUpdateNone(meta: $meta, extra: $extra)';
 }
 
 /// Forward-compatible fallback for unrecognized [IdleStateUpdate] variants.
 final class IdleStateUpdateUnknown extends IdleStateUpdate {
   const IdleStateUpdateUnknown({
-    this.usage,
     this.meta,
     this.discriminator,
     required this.rawJson,
@@ -10945,13 +11069,6 @@ final class IdleStateUpdateUnknown extends IdleStateUpdate {
     final map = AcpJson.expectMap(json, path);
     final rawTag = map['stopReason'];
     return IdleStateUpdateUnknown(
-      usage: AcpJson.readOptional<Usage>(
-        map,
-        'usage',
-        Usage.fromJson,
-        parentPath: path,
-        defaultOnError: true,
-      ),
       meta: AcpJson.readOptional<Map<String, Object?>>(
         map,
         '_meta',
@@ -10964,8 +11081,6 @@ final class IdleStateUpdateUnknown extends IdleStateUpdate {
     );
   }
 
-  @override
-  final Usage? usage;
   @override
   final Map<String, Object?>? meta;
   @override
@@ -11254,18 +11369,17 @@ final class Implementation {
       'Implementation(name: $name, title: $title, version: $version, meta: $meta)';
 }
 
-/// **UNSTABLE**
+/// An initial value for a config option, sent in `configOptions` on a session setup request.
 ///
-/// This capability is not part of the spec yet, and may be removed or changed at any point.
-///
-/// An initial value for a config option, sent on session setup requests.
-///
-/// Same shape as `session/set_config_option` without `sessionId`. Unlike
-/// `session/set_config_option`, an unknown `configId`, a `type` that does not match the
-/// option, or a value that is not allowed is ignored instead of rejected.
+/// An entry has the parameters of `session/set_config_option` without `sessionId`. The Agent
+/// MUST ignore an entry with an unknown `configId`, a `type` that does not match the option,
+/// or a value that is not allowed. Unlike `session/set_config_option`, it does not reject the
+/// request.
 ///
 /// Clients MUST NOT send `type: "boolean"` entries unless they advertised
 /// `clientCapabilities.session.configOptions.boolean`.
+///
+/// See protocol docs: [Initial values](https://agentclientprotocol.com/protocol/v1/draft/session-config-options#initial-values)
 sealed class InitialSessionConfigOption {
   const InitialSessionConfigOption();
 
@@ -12768,25 +12882,22 @@ final class LoadSessionRequest {
   /// when the session was created.
   final SystemPrompt? systemPrompt;
 
-  /// **UNSTABLE**
-  ///
-  /// This capability is not part of the spec yet, and may be removed or changed at any point.
-  ///
   /// Initial values for the loaded session's configuration options.
   ///
-  /// Clients MUST send `configOptions` only when the Agent advertises
+  /// Clients MUST NOT send `configOptions` unless the Agent advertises
   /// `sessionCapabilities.options`. When they include the field, they MUST send an
   /// array. Omit it or send `[]` to use the session's restored values.
   ///
   /// The Agent applies the entries in order, as if the Client had called
   /// `session/set_config_option` once per entry after setup.
   ///
-  /// The Agent returns `-32602` (Invalid params) for a malformed entry or a duplicate
-  /// `configId`. It MUST ignore an entry if the `configId` is unknown, the `type` does
-  /// not match the option, or the option does not accept the value at that point.
+  /// The Agent MUST reject the request with `-32602` (Invalid params) if an entry does not
+  /// match the schema or two entries have the same `configId`. It MUST ignore an entry if
+  /// the `configId` is unknown, the `type` does not match the option, or the option does
+  /// not accept the value at that point.
   ///
-  /// The response reports the resulting values in `configOptions`. The Agent SHOULD NOT
-  /// send `config_option_update` notifications for these entries.
+  /// The Agent MUST return the values the session actually has in `configOptions` in the
+  /// response. It SHOULD NOT send `config_option_update` notifications for these entries.
   final List<InitialSessionConfigOption> configOptions;
 
   /// The _meta property is reserved by ACP to allow clients and agents to attach additional
@@ -14706,6 +14817,112 @@ final class MessageMcpResponseUnknown extends MessageMcpResponse {
   String toString() => 'MessageMcpResponseUnknown($rawJson)';
 }
 
+/// **UNSTABLE**
+///
+/// This capability is not part of the spec yet, and may be removed or changed at any point.
+///
+/// One model's part of the running total in `cumulativeUsage`.
+///
+/// See the [Token Usage RFD](https://agentclientprotocol.com/rfds/token-usage).
+final class ModelUsage {
+  const ModelUsage({
+    required this.model,
+    required this.usage,
+    this.meta,
+    this.extra = const <String, Object?>{},
+  });
+
+  factory ModelUsage.fromJson(Object? json, [String path = r'$']) =>
+      _fromMap(AcpJson.expectMap(json, path), path);
+
+  static ModelUsage _fromMap(
+    Map<String, Object?> map,
+    String path, [
+    Set<String> extraIgnore = const <String>{},
+  ]) => ModelUsage(
+    model: AcpJson.readRequired<String>(
+      map,
+      'model',
+      AcpJson.expectString,
+      parentPath: path,
+    ),
+    usage: AcpJson.readRequired<Usage>(
+      map,
+      'usage',
+      Usage.fromJson,
+      parentPath: path,
+    ),
+    meta: AcpJson.readOptional<Map<String, Object?>>(
+      map,
+      '_meta',
+      AcpJson.expectMap,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    extra: AcpJson.extractExtra(map, _knownKeys, extraIgnore),
+  );
+
+  static const Set<String> _knownKeys = <String>{'model', 'usage', '_meta'};
+
+  /// The model that processed these tokens.
+  ///
+  /// Agents SHOULD send the identifier used for the calls, such as the provider's model
+  /// ID. A display name or an alias is not that identifier.
+  final String model;
+
+  /// This model's part of the total.
+  final Usage usage;
+
+  /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
+  /// metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
+  /// Implementations MUST NOT assign meaning to keys they do not recognize.
+  ///
+  /// See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility)
+  final Map<String, Object?>? meta;
+
+  /// Unrecognized JSON properties preserved for forward compatibility.
+  final Map<String, Object?> extra;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    'model': model,
+    'usage': usage.toJson(),
+    if (meta != null) '_meta': meta!,
+  };
+
+  ModelUsage copyWith({
+    String? model,
+    Usage? usage,
+    Object? meta = acpUnset,
+    Map<String, Object?>? extra,
+  }) => ModelUsage(
+    model: model ?? this.model,
+    usage: usage ?? this.usage,
+    meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
+    extra: extra ?? this.extra,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ModelUsage &&
+          AcpJson.deepEquals(other.model, model) &&
+          AcpJson.deepEquals(other.usage, usage) &&
+          AcpJson.deepEquals(other.meta, meta) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode => Object.hash(
+    AcpJson.deepHash(model),
+    AcpJson.deepHash(usage),
+    AcpJson.deepHash(meta),
+    AcpJson.deepHash(extra),
+  );
+
+  @override
+  String toString() => 'ModelUsage(model: $model, usage: $usage, meta: $meta)';
+}
+
 /// Items for a multi-select (array) property schema.
 sealed class MultiSelectItems {
   const MultiSelectItems();
@@ -15149,26 +15366,24 @@ final class NewSessionRequest {
   /// advertises `sessionCapabilities.systemPrompt`.
   final SystemPrompt? systemPrompt;
 
-  /// **UNSTABLE**
-  ///
-  /// This capability is not part of the spec yet, and may be removed or changed at any point.
-  ///
   /// Initial values for the new session's configuration options.
   ///
-  /// Clients MUST send `configOptions` only when the Agent advertises
+  /// Clients MUST NOT send `configOptions` unless the Agent advertises
   /// `sessionCapabilities.options`. When they include the field, they MUST send an
   /// array. Omit it or send `[]` to use the Agent's defaults for the new session.
   ///
   /// The Agent applies the entries in order, as if the Client had called
   /// `session/set_config_option` once per entry after setup.
   ///
-  /// The Agent returns `-32602` (Invalid params) for a malformed entry or a duplicate
-  /// `configId`. It MUST ignore an entry if the `configId` is unknown, the `type` does
-  /// not match the option, or the option does not accept the value at that point.
+  /// The Agent MUST reject the request with `-32602` (Invalid params) if an entry does not
+  /// match the schema or two entries have the same `configId`. It MUST ignore an entry if
+  /// the `configId` is unknown, the `type` does not match the option, or the option does
+  /// not accept the value at that point.
   ///
-  /// The response reports the resulting values in `configOptions`. The Agent SHOULD NOT
-  /// send `config_option_update` notifications for these entries. It SHOULD NOT send
-  /// other `session/update` notifications caused by these entries before it responds.
+  /// The Agent MUST return the values the session actually has in `configOptions` in the
+  /// response. It SHOULD NOT send `config_option_update` notifications for these entries.
+  /// It SHOULD NOT send other `session/update` notifications caused by these entries
+  /// before it responds.
   final List<InitialSessionConfigOption> configOptions;
 
   /// The _meta property is reserved by ACP to allow clients and agents to attach additional
@@ -17026,7 +17241,6 @@ final class PromptRequest {
 final class PromptResponse {
   const PromptResponse({
     required this.stopReason,
-    this.usage,
     this.meta,
     this.extra = const <String, Object?>{},
   });
@@ -17045,13 +17259,6 @@ final class PromptResponse {
       StopReason.fromJson,
       parentPath: path,
     ),
-    usage: AcpJson.readOptional<Usage>(
-      map,
-      'usage',
-      Usage.fromJson,
-      parentPath: path,
-      defaultOnError: true,
-    ),
     meta: AcpJson.readOptional<Map<String, Object?>>(
       map,
       '_meta',
@@ -17062,21 +17269,10 @@ final class PromptResponse {
     extra: AcpJson.extractExtra(map, _knownKeys, extraIgnore),
   );
 
-  static const Set<String> _knownKeys = <String>{
-    'stopReason',
-    'usage',
-    '_meta',
-  };
+  static const Set<String> _knownKeys = <String>{'stopReason', '_meta'};
 
   /// Indicates why the agent stopped processing the turn.
   final StopReason stopReason;
-
-  /// **UNSTABLE**
-  ///
-  /// This capability is not part of the spec yet, and may be removed or changed at any point.
-  ///
-  /// Token usage for this turn (optional).
-  final Usage? usage;
 
   /// The _meta property is reserved by ACP to allow clients and agents to attach additional
   /// metadata to their interactions. Implementations MUST NOT make assumptions about values at
@@ -17091,18 +17287,15 @@ final class PromptResponse {
   Map<String, Object?> toJson() => <String, Object?>{
     if (extra.isNotEmpty) ...extra,
     'stopReason': stopReason.toJson(),
-    if (usage != null) 'usage': usage!.toJson(),
     if (meta != null) '_meta': meta!,
   };
 
   PromptResponse copyWith({
     StopReason? stopReason,
-    Object? usage = acpUnset,
     Object? meta = acpUnset,
     Map<String, Object?>? extra,
   }) => PromptResponse(
     stopReason: stopReason ?? this.stopReason,
-    usage: identical(usage, acpUnset) ? this.usage : usage as Usage?,
     meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
     extra: extra ?? this.extra,
   );
@@ -17112,21 +17305,18 @@ final class PromptResponse {
       identical(this, other) ||
       (other is PromptResponse &&
           AcpJson.deepEquals(other.stopReason, stopReason) &&
-          AcpJson.deepEquals(other.usage, usage) &&
           AcpJson.deepEquals(other.meta, meta) &&
           AcpJson.deepEquals(other.extra, extra));
 
   @override
   int get hashCode => Object.hash(
     AcpJson.deepHash(stopReason),
-    AcpJson.deepHash(usage),
     AcpJson.deepHash(meta),
     AcpJson.deepHash(extra),
   );
 
   @override
-  String toString() =>
-      'PromptResponse(stopReason: $stopReason, usage: $usage, meta: $meta)';
+  String toString() => 'PromptResponse(stopReason: $stopReason, meta: $meta)';
 }
 
 /// **UNSTABLE**
@@ -19025,6 +19215,7 @@ final class QuotaPool {
     required this.poolId,
     this.label,
     this.description,
+    this.url,
     this.state,
     required this.meters,
     this.meta,
@@ -19055,6 +19246,13 @@ final class QuotaPool {
     description: AcpJson.readOptional<String>(
       map,
       'description',
+      AcpJson.expectString,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    url: AcpJson.readOptional<String>(
+      map,
+      'url',
       AcpJson.expectString,
       parentPath: path,
       defaultOnError: true,
@@ -19091,6 +19289,7 @@ final class QuotaPool {
     'poolId',
     'label',
     'description',
+    'url',
     'state',
     'meters',
     '_meta',
@@ -19113,6 +19312,12 @@ final class QuotaPool {
   ///
   /// Optional. Omitted and `null` are equivalent and mean no description is reported.
   final String? description;
+
+  /// Absolute URL of a page where the user can see the pool's usage or manage its limits,
+  /// for example the provider's usage settings.
+  ///
+  /// Optional. Omitted and `null` are equivalent and mean no page is reported.
+  final String? url;
 
   /// Whether the pool can be used now.
   ///
@@ -19140,6 +19345,7 @@ final class QuotaPool {
     'poolId': poolId,
     if (label != null) 'label': label!,
     if (description != null) 'description': description!,
+    if (url != null) 'url': url!,
     if (state != null) 'state': state!.toJson(),
     'meters': meters.map<Object?>((item) => item.toJson()).toList(),
     if (meta != null) '_meta': meta!,
@@ -19149,6 +19355,7 @@ final class QuotaPool {
     QuotaPoolId? poolId,
     Object? label = acpUnset,
     Object? description = acpUnset,
+    Object? url = acpUnset,
     Object? state = acpUnset,
     List<QuotaMeter>? meters,
     Object? meta = acpUnset,
@@ -19159,6 +19366,7 @@ final class QuotaPool {
     description: identical(description, acpUnset)
         ? this.description
         : description as String?,
+    url: identical(url, acpUnset) ? this.url : url as String?,
     state: identical(state, acpUnset) ? this.state : state as QuotaPoolState?,
     meters: meters ?? this.meters,
     meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
@@ -19172,6 +19380,7 @@ final class QuotaPool {
           AcpJson.deepEquals(other.poolId, poolId) &&
           AcpJson.deepEquals(other.label, label) &&
           AcpJson.deepEquals(other.description, description) &&
+          AcpJson.deepEquals(other.url, url) &&
           AcpJson.deepEquals(other.state, state) &&
           AcpJson.deepEquals(other.meters, meters) &&
           AcpJson.deepEquals(other.meta, meta) &&
@@ -19182,6 +19391,7 @@ final class QuotaPool {
     AcpJson.deepHash(poolId),
     AcpJson.deepHash(label),
     AcpJson.deepHash(description),
+    AcpJson.deepHash(url),
     AcpJson.deepHash(state),
     AcpJson.deepHash(meters),
     AcpJson.deepHash(meta),
@@ -19190,7 +19400,7 @@ final class QuotaPool {
 
   @override
   String toString() =>
-      'QuotaPool(poolId: $poolId, label: $label, description: $description, state: $state, meters: $meters, meta: $meta)';
+      'QuotaPool(poolId: $poolId, label: $label, description: $description, url: $url, state: $state, meters: $meters, meta: $meta)';
 }
 
 /// **UNSTABLE**
@@ -20755,25 +20965,22 @@ final class ResumeSessionRequest {
   /// when the session was created.
   final SystemPrompt? systemPrompt;
 
-  /// **UNSTABLE**
-  ///
-  /// This capability is not part of the spec yet, and may be removed or changed at any point.
-  ///
   /// Initial values for the resumed session's configuration options.
   ///
-  /// Clients MUST send `configOptions` only when the Agent advertises
+  /// Clients MUST NOT send `configOptions` unless the Agent advertises
   /// `sessionCapabilities.options`. When they include the field, they MUST send an
   /// array. Omit it or send `[]` to use the session's restored values.
   ///
   /// The Agent applies the entries in order, as if the Client had called
   /// `session/set_config_option` once per entry after setup.
   ///
-  /// The Agent returns `-32602` (Invalid params) for a malformed entry or a duplicate
-  /// `configId`. It MUST ignore an entry if the `configId` is unknown, the `type` does
-  /// not match the option, or the option does not accept the value at that point.
+  /// The Agent MUST reject the request with `-32602` (Invalid params) if an entry does not
+  /// match the schema or two entries have the same `configId`. It MUST ignore an entry if
+  /// the `configId` is unknown, the `type` does not match the option, or the option does
+  /// not accept the value at that point.
   ///
-  /// The response reports the resulting values in `configOptions`. The Agent SHOULD NOT
-  /// send `config_option_update` notifications for these entries.
+  /// The Agent MUST return the values the session actually has in `configOptions` in the
+  /// response. It SHOULD NOT send `config_option_update` notifications for these entries.
   final List<InitialSessionConfigOption> configOptions;
 
   /// The _meta property is reserved by ACP to allow clients and agents to attach additional
@@ -21581,14 +21788,10 @@ final class SessionCapabilities {
   /// Supplying `{}` means the agent supports checking session status.
   final SessionStatusCapabilities? status;
 
-  /// **UNSTABLE**
+  /// Whether the Agent supports `session/options`.
   ///
-  /// This capability is not part of the spec yet, and may be removed or changed at any point.
-  ///
-  /// Whether the agent supports `session/options`.
-  ///
-  /// Optional. Omitted or `null` both mean the agent does not advertise support.
-  /// Supplying `{}` means the agent supports `session/options` and accepts initial
+  /// Optional. Omitted or `null` both mean the Agent does not advertise support.
+  /// Supplying `{}` means the Agent supports `session/options` and accepts initial
   /// config option values on session setup requests.
   final SessionOptionsCapabilities? options;
 
@@ -24003,14 +24206,12 @@ final class SessionNotification {
       'SessionNotification(sessionId: $sessionId, update: $update, meta: $meta)';
 }
 
-/// **UNSTABLE**
-///
-/// This capability is not part of the spec yet, and may be removed or changed at any point.
-///
 /// Capabilities for the `session/options` method.
 ///
-/// Supplying `{}` means the agent supports `session/options` and accepts initial config
+/// Supplying `{}` means the Agent supports `session/options` and accepts initial config
 /// option values on session setup requests.
+///
+/// See protocol docs: [Checking support](https://agentclientprotocol.com/protocol/v1/draft/session-config-options#checking-support)
 final class SessionOptionsCapabilities {
   const SessionOptionsCapabilities({
     this.meta,
@@ -24077,19 +24278,17 @@ final class SessionOptionsCapabilities {
   String toString() => 'SessionOptionsCapabilities(meta: $meta)';
 }
 
-/// **UNSTABLE**
-///
-/// This capability is not part of the spec yet, and may be removed or changed at any point.
-///
 /// Request parameters for `session/options`, which returns the config options a session
-/// would start with, without creating or resuming a session.
+/// would start with, without creating or resuming it.
 ///
 /// Only available if the Agent supports the `sessionCapabilities.options` capability.
 ///
-/// `session/options` MUST NOT create or resume a session, send `session/update`
-/// notifications, add an entry to `session/list`, or change an existing session. Agents
-/// SHOULD NOT connect to MCP servers to answer it. Agents MAY start their runtime to resolve
-/// the options. The rules above still hold for it.
+/// When it answers `session/options`, the Agent MUST NOT create or resume a session, send
+/// `session/update` notifications, add an entry to `session/list`, or change an existing
+/// session. It SHOULD NOT connect to MCP servers. It MAY start a process to learn its
+/// options, and the same rules apply to that process.
+///
+/// See protocol docs: [Querying options](https://agentclientprotocol.com/protocol/v1/draft/session-config-options#querying-options)
 final class SessionOptionsRequest {
   const SessionOptionsRequest({
     required this.cwd,
@@ -24146,23 +24345,24 @@ final class SessionOptionsRequest {
     '_meta',
   };
 
-  /// The working directory to resolve options for. Must be an absolute path.
+  /// The working directory the session would use. Must be an absolute path.
   final String cwd;
 
-  /// Workspace roots the Agent uses alongside `cwd` to determine session options.
+  /// Additional workspace roots the session would use alongside `cwd`.
   ///
   /// If a Client includes `additionalDirectories`, it MUST send an array of absolute
   /// paths. Omit the field or send `[]` to use `cwd` as the only workspace root.
   final List<String> additionalDirectories;
 
-  /// The session to resolve options for.
+  /// An existing session to get options for.
   ///
   /// Optional. Omitted and `null` are equivalent and mean a new session. When present,
   /// the Agent returns what `session/load` or `session/resume` with the same `cwd` and
-  /// `additionalDirectories` would return, with the same `cwd` rules. A session the
-  /// Agent does not know gets `-32002`.
-  /// Clients MUST only send this when the Agent supports `session/load` (`loadSession`)
-  /// or `session/resume` (`sessionCapabilities.resume`).
+  /// `additionalDirectories` would return, with the same `cwd` rules. If the session
+  /// does not exist, the Agent MUST respond with `-32002`. Clients MUST NOT send this
+  /// unless the Agent supports `session/load` (`loadSession`) or `session/resume`
+  /// (`sessionCapabilities.resume`).
+  /// Support for `session/fork` (`sessionCapabilities.fork`) also allows it.
   final SessionId? sessionId;
 
   /// The _meta property is reserved by ACP to allow clients and agents to attach additional
@@ -24226,17 +24426,15 @@ final class SessionOptionsRequest {
       'SessionOptionsRequest(cwd: $cwd, additionalDirectories: $additionalDirectories, sessionId: $sessionId, meta: $meta)';
 }
 
-/// **UNSTABLE**
-///
-/// This capability is not part of the spec yet, and may be removed or changed at any point.
-///
 /// Response from `session/options`.
 ///
-/// The result is a snapshot. The options a session actually starts with are the ones in
-/// the session setup response.
+/// The response is a snapshot. The options a session actually starts with are the ones
+/// in the session setup response.
 ///
 /// Agents MUST NOT return `type: "boolean"` options unless the Client advertised
 /// `clientCapabilities.session.configOptions.boolean`.
+///
+/// See protocol docs: [Querying options](https://agentclientprotocol.com/protocol/v1/draft/session-config-options#querying-options)
 final class SessionOptionsResponse {
   const SessionOptionsResponse({
     this.modes,
@@ -24293,8 +24491,8 @@ final class SessionOptionsResponse {
   /// See protocol docs: [Session Modes](https://agentclientprotocol.com/protocol/v1/draft/session-modes)
   final SessionModeState? modes;
 
-  /// The config options the session would start with, with the same rules as on
-  /// `NewSessionResponse`.
+  /// The config options the session would start with. They follow the same rules as
+  /// `configOptions` in the `session/new` response.
   ///
   /// Optional. Omitted, `null`, or empty means no config options are advertised.
   final List<SessionConfigOption>? configOptions;
@@ -25184,6 +25382,8 @@ sealed class SessionUpdate {
         return SessionUpdatePromptSuggestionsUpdate.fromJson(map, path);
       case 'cursor_update':
         return SessionUpdateCursorUpdate.fromJson(map, path);
+      case 'token_usage':
+        return SessionUpdateTokenUsage.fromJson(map, path);
       case 'subagent_update':
         return SessionUpdateSubagentUpdate.fromJson(map, path);
       case 'session_message':
@@ -26061,6 +26261,57 @@ final class SessionUpdateCursorUpdate extends SessionUpdate {
   @override
   String toString() =>
       'SessionUpdateCursorUpdate(value: $value, extra: $extra)';
+}
+
+/// **UNSTABLE**
+///
+/// This capability is not part of the spec yet, and may be removed or changed at any point.
+///
+/// Reports the tokens that a completed model call used.
+///
+/// Agents MUST only send this update when the Client advertised
+/// the `session.tokenUsage` Client capability.
+final class SessionUpdateTokenUsage extends SessionUpdate {
+  const SessionUpdateTokenUsage(
+    this.value, {
+    this.extra = const <String, Object?>{},
+  });
+
+  factory SessionUpdateTokenUsage.fromJson(Object? json, [String path = r'$']) {
+    final map = AcpJson.expectMap(json, path);
+    return SessionUpdateTokenUsage(
+      TokenUsage._fromMap(map, path, _delegatedOmitKeys),
+    );
+  }
+
+  static const Set<String> _delegatedOmitKeys = <String>{'sessionUpdate'};
+
+  final TokenUsage value;
+  final Map<String, Object?> extra;
+
+  @override
+  String get discriminator => 'token_usage';
+
+  @override
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    ...value.toJson(),
+    'sessionUpdate': 'token_usage',
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SessionUpdateTokenUsage &&
+          AcpJson.deepEquals(other.value, value) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode =>
+      Object.hash(AcpJson.deepHash(value), AcpJson.deepHash(extra));
+
+  @override
+  String toString() => 'SessionUpdateTokenUsage(value: $value, extra: $extra)';
 }
 
 /// Announces a child session created and owned by this session, or updates
@@ -29203,6 +29454,143 @@ final class TitledMultiSelectItems {
   String toString() => 'TitledMultiSelectItems(anyOf: $anyOf, meta: $meta)';
 }
 
+/// **UNSTABLE**
+///
+/// This capability is not part of the spec yet, and may be removed or changed at any point.
+///
+/// Reports the tokens that a completed model call used.
+///
+/// Each update reports new usage. Agents MUST NOT report the same tokens in more than
+/// one update, and MUST NOT include estimates. Agents SHOULD send one update for each
+/// model call. An Agent that only knows the combined usage of several calls MAY report
+/// them in one update.
+///
+/// An Agent reports a model call on the session that made it. A child session's calls
+/// are sent with the child's `sessionId` and are not repeated on its parent.
+///
+/// This update is not part of the conversation history. Agents SHOULD NOT send it
+/// again when `session/load` replays the conversation.
+///
+/// Agents MUST only send this update when the Client advertised
+/// the `session.tokenUsage` Client capability.
+///
+/// See the [Token Usage RFD](https://agentclientprotocol.com/rfds/token-usage).
+final class TokenUsage {
+  const TokenUsage({
+    required this.usage,
+    this.model,
+    this.meta,
+    this.extra = const <String, Object?>{},
+  });
+
+  factory TokenUsage.fromJson(Object? json, [String path = r'$']) =>
+      _fromMap(AcpJson.expectMap(json, path), path);
+
+  static TokenUsage _fromMap(
+    Map<String, Object?> map,
+    String path, [
+    Set<String> extraIgnore = const <String>{},
+  ]) => TokenUsage(
+    usage: AcpJson.readRequired<Usage>(
+      map,
+      'usage',
+      Usage.fromJson,
+      parentPath: path,
+    ),
+    model: AcpJson.readOptional<String>(
+      map,
+      'model',
+      AcpJson.expectString,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    meta: AcpJson.readOptional<Map<String, Object?>>(
+      map,
+      '_meta',
+      AcpJson.expectMap,
+      parentPath: path,
+      defaultOnError: true,
+    ),
+    extra: AcpJson.extractExtra(map, _knownKeys, extraIgnore),
+  );
+
+  static const Set<String> _knownKeys = <String>{'usage', 'model', '_meta'};
+
+  /// The token counts that this update reports.
+  final Usage usage;
+
+  /// The model that processed these tokens. An update that has a `model` covers calls
+  /// to that model only.
+  ///
+  /// Optional. Omitted and `null` are equivalent and mean the Agent is not reporting the
+  /// model. Agents SHOULD send it when they know which model processed the tokens.
+  ///
+  /// Agents SHOULD send the identifier used for the call, such as the provider's model
+  /// ID. A display name or an alias is not that identifier. Clients use `model` as a
+  /// label and do not parse it.
+  final String? model;
+
+  /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
+  /// metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
+  /// Implementations MUST NOT assign meaning to keys they do not recognize.
+  ///
+  /// See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility)
+  final Map<String, Object?>? meta;
+
+  /// Unrecognized JSON properties preserved for forward compatibility.
+  final Map<String, Object?> extra;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    if (extra.isNotEmpty) ...extra,
+    'usage': usage.toJson(),
+    if (model != null) 'model': model!,
+    if (meta != null) '_meta': meta!,
+  };
+
+  TokenUsage copyWith({
+    Usage? usage,
+    Object? model = acpUnset,
+    Object? meta = acpUnset,
+    Map<String, Object?>? extra,
+  }) => TokenUsage(
+    usage: usage ?? this.usage,
+    model: identical(model, acpUnset) ? this.model : model as String?,
+    meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
+    extra: extra ?? this.extra,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TokenUsage &&
+          AcpJson.deepEquals(other.usage, usage) &&
+          AcpJson.deepEquals(other.model, model) &&
+          AcpJson.deepEquals(other.meta, meta) &&
+          AcpJson.deepEquals(other.extra, extra));
+
+  @override
+  int get hashCode => Object.hash(
+    AcpJson.deepHash(usage),
+    AcpJson.deepHash(model),
+    AcpJson.deepHash(meta),
+    AcpJson.deepHash(extra),
+  );
+
+  @override
+  String toString() => 'TokenUsage(usage: $usage, model: $model, meta: $meta)';
+}
+
+/// **UNSTABLE**
+///
+/// This capability is not part of the spec yet, and may be removed or changed at any point.
+///
+/// Client support for `token_usage` session updates.
+///
+/// Agents MUST only send `token_usage` to a Client that advertised this capability.
+///
+/// See the [Token Usage RFD](https://agentclientprotocol.com/rfds/token-usage).
+typedef TokenUsageCapabilities = Map<String, Object?>;
+
 /// Represents a tool call that the language model has requested.
 ///
 /// Tool calls are actions that the agent executes on behalf of the language model,
@@ -30465,12 +30853,21 @@ final class UnstructuredCommandInput {
 ///
 /// This capability is not part of the spec yet, and may be removed or changed at any point.
 ///
-/// Token usage information for a prompt turn.
+/// Token counts.
+///
+/// `totalTokens` is the only required count. Every other count is a part of a larger
+/// one. `inputTokens` and `outputTokens` are parts of `totalTokens`, the two cache
+/// counts are parts of `inputTokens`, and `thoughtTokens` is a part of `outputTokens`.
+/// A count includes its parts whether or not the Agent sends them.
+///
+/// Tokens of every kind count toward these fields, including image and audio tokens.
+///
+/// See the [Token Usage RFD](https://agentclientprotocol.com/rfds/token-usage).
 final class Usage {
   const Usage({
     required this.totalTokens,
-    required this.inputTokens,
-    required this.outputTokens,
+    this.inputTokens,
+    this.outputTokens,
     this.thoughtTokens,
     this.cachedReadTokens,
     this.cachedWriteTokens,
@@ -30492,17 +30889,19 @@ final class Usage {
       AcpJson.expectInt,
       parentPath: path,
     ),
-    inputTokens: AcpJson.readRequired<int>(
+    inputTokens: AcpJson.readOptional<int>(
       map,
       'inputTokens',
       AcpJson.expectInt,
       parentPath: path,
+      defaultOnError: true,
     ),
-    outputTokens: AcpJson.readRequired<int>(
+    outputTokens: AcpJson.readOptional<int>(
       map,
       'outputTokens',
       AcpJson.expectInt,
       parentPath: path,
+      defaultOnError: true,
     ),
     thoughtTokens: AcpJson.readOptional<int>(
       map,
@@ -30545,27 +30944,42 @@ final class Usage {
     '_meta',
   };
 
-  /// Sum of all token types across session.
+  /// All tokens processed: input plus output.
+  ///
+  /// Required and non-null. An Agent that sends both `inputTokens` and `outputTokens`
+  /// MUST send a `totalTokens` equal to their sum.
   final int totalTokens;
 
-  /// Total input tokens across all turns.
-  final int inputTokens;
+  /// All input tokens, including cached input. Part of `totalTokens`.
+  ///
+  /// Optional. Omitted and `null` are equivalent and mean the Agent is not reporting this count.
+  /// Agents SHOULD send it when they know it.
+  final int? inputTokens;
 
-  /// Total output tokens across all turns.
-  final int outputTokens;
+  /// All generated tokens, including reasoning. Part of `totalTokens`.
+  ///
+  /// Optional. Omitted and `null` are equivalent and mean the Agent is not reporting this count.
+  /// Agents SHOULD send it when they know it.
+  final int? outputTokens;
 
-  /// Total thought/reasoning tokens
+  /// Output tokens spent on thoughts or reasoning. Part of `outputTokens`.
+  ///
+  /// Optional. Omitted and `null` are equivalent and mean the Agent is not reporting this count.
   final int? thoughtTokens;
 
-  /// Total cache read tokens.
+  /// Input tokens read from the prompt cache. Part of `inputTokens`.
+  ///
+  /// Optional. Omitted and `null` are equivalent and mean the Agent is not reporting this count.
   final int? cachedReadTokens;
 
-  /// Total cache write tokens.
+  /// Input tokens written to the prompt cache. Part of `inputTokens`.
+  ///
+  /// Optional. Omitted and `null` are equivalent and mean the Agent is not reporting this count.
   final int? cachedWriteTokens;
 
-  /// The _meta property is reserved by ACP to allow clients and agents to attach additional
-  /// metadata to their interactions. Implementations MUST NOT make assumptions about values at
-  /// these keys.
+  /// The _meta property is reserved by ACP to allow Clients and Agents to attach additional
+  /// metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
+  /// Implementations MUST NOT assign meaning to keys they do not recognize.
   ///
   /// See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility)
   final Map<String, Object?>? meta;
@@ -30576,8 +30990,8 @@ final class Usage {
   Map<String, Object?> toJson() => <String, Object?>{
     if (extra.isNotEmpty) ...extra,
     'totalTokens': totalTokens,
-    'inputTokens': inputTokens,
-    'outputTokens': outputTokens,
+    if (inputTokens != null) 'inputTokens': inputTokens!,
+    if (outputTokens != null) 'outputTokens': outputTokens!,
     if (thoughtTokens != null) 'thoughtTokens': thoughtTokens!,
     if (cachedReadTokens != null) 'cachedReadTokens': cachedReadTokens!,
     if (cachedWriteTokens != null) 'cachedWriteTokens': cachedWriteTokens!,
@@ -30586,8 +31000,8 @@ final class Usage {
 
   Usage copyWith({
     int? totalTokens,
-    int? inputTokens,
-    int? outputTokens,
+    Object? inputTokens = acpUnset,
+    Object? outputTokens = acpUnset,
     Object? thoughtTokens = acpUnset,
     Object? cachedReadTokens = acpUnset,
     Object? cachedWriteTokens = acpUnset,
@@ -30595,8 +31009,12 @@ final class Usage {
     Map<String, Object?>? extra,
   }) => Usage(
     totalTokens: totalTokens ?? this.totalTokens,
-    inputTokens: inputTokens ?? this.inputTokens,
-    outputTokens: outputTokens ?? this.outputTokens,
+    inputTokens: identical(inputTokens, acpUnset)
+        ? this.inputTokens
+        : inputTokens as int?,
+    outputTokens: identical(outputTokens, acpUnset)
+        ? this.outputTokens
+        : outputTokens as int?,
     thoughtTokens: identical(thoughtTokens, acpUnset)
         ? this.thoughtTokens
         : thoughtTokens as int?,
@@ -30646,6 +31064,7 @@ final class UsageUpdate {
     required this.used,
     required this.size,
     this.cost,
+    this.cumulativeUsage,
     this.meta,
     this.extra = const <String, Object?>{},
   });
@@ -30677,6 +31096,13 @@ final class UsageUpdate {
       parentPath: path,
       defaultOnError: true,
     ),
+    cumulativeUsage: AcpJson.readOptional<CumulativeUsage>(
+      map,
+      'cumulativeUsage',
+      CumulativeUsage.fromJson,
+      parentPath: path,
+      defaultOnError: true,
+    ),
     meta: AcpJson.readOptional<Map<String, Object?>>(
       map,
       '_meta',
@@ -30691,6 +31117,7 @@ final class UsageUpdate {
     'used',
     'size',
     'cost',
+    'cumulativeUsage',
     '_meta',
   };
 
@@ -30702,6 +31129,16 @@ final class UsageUpdate {
 
   /// Cumulative session cost (optional).
   final Cost? cost;
+
+  /// **UNSTABLE**
+  ///
+  /// This capability is not part of the spec yet, and may be removed or changed at any point.
+  ///
+  /// Running total of tokens for the session and its subagents.
+  ///
+  /// Omitted leaves the last reported total unchanged. `null` clears it. A value replaces it
+  /// as a whole.
+  final CumulativeUsage? cumulativeUsage;
 
   /// The _meta property is reserved by ACP to allow clients and agents to attach additional
   /// metadata to their interactions. Implementations MUST NOT make assumptions about values at
@@ -30718,6 +31155,7 @@ final class UsageUpdate {
     'used': used,
     'size': size,
     if (cost != null) 'cost': cost!.toJson(),
+    if (cumulativeUsage != null) 'cumulativeUsage': cumulativeUsage!.toJson(),
     if (meta != null) '_meta': meta!,
   };
 
@@ -30725,12 +31163,16 @@ final class UsageUpdate {
     int? used,
     int? size,
     Object? cost = acpUnset,
+    Object? cumulativeUsage = acpUnset,
     Object? meta = acpUnset,
     Map<String, Object?>? extra,
   }) => UsageUpdate(
     used: used ?? this.used,
     size: size ?? this.size,
     cost: identical(cost, acpUnset) ? this.cost : cost as Cost?,
+    cumulativeUsage: identical(cumulativeUsage, acpUnset)
+        ? this.cumulativeUsage
+        : cumulativeUsage as CumulativeUsage?,
     meta: identical(meta, acpUnset) ? this.meta : meta as Map<String, Object?>?,
     extra: extra ?? this.extra,
   );
@@ -30742,6 +31184,7 @@ final class UsageUpdate {
           AcpJson.deepEquals(other.used, used) &&
           AcpJson.deepEquals(other.size, size) &&
           AcpJson.deepEquals(other.cost, cost) &&
+          AcpJson.deepEquals(other.cumulativeUsage, cumulativeUsage) &&
           AcpJson.deepEquals(other.meta, meta) &&
           AcpJson.deepEquals(other.extra, extra));
 
@@ -30750,13 +31193,14 @@ final class UsageUpdate {
     AcpJson.deepHash(used),
     AcpJson.deepHash(size),
     AcpJson.deepHash(cost),
+    AcpJson.deepHash(cumulativeUsage),
     AcpJson.deepHash(meta),
     AcpJson.deepHash(extra),
   );
 
   @override
   String toString() =>
-      'UsageUpdate(used: $used, size: $size, cost: $cost, meta: $meta)';
+      'UsageUpdate(used: $used, size: $size, cost: $cost, cumulativeUsage: $cumulativeUsage, meta: $meta)';
 }
 
 /// Request to wait for a terminal command to exit.
