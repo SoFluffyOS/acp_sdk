@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: agentclientprotocol/agent-client-protocol @ schema-v2.0.0-beta.8 (unstable)
+// Source: agentclientprotocol/agent-client-protocol @ schema-v2.0.0-beta.9 (unstable)
 // ignore_for_file: lines_longer_than_80_chars, unused_import
 
 library;
@@ -14,7 +14,7 @@ import 'schema.g.dart';
 /// Metadata describing the generated ACP schema track.
 abstract final class AcpTrackInfo {
   static const String trackId = 'v2_unstable';
-  static const String schemaTag = 'schema-v2.0.0-beta.8';
+  static const String schemaTag = 'schema-v2.0.0-beta.9';
   static const String channel = 'unstable';
   static const int protocolVersion = 2;
 }
