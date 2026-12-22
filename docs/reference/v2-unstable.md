@@ -4,7 +4,7 @@ order: 5
 
 # ACP V2 Unstable Reference
 
-Generated from `agentclientprotocol/agent-client-protocol` release `schema-v2.0.0-beta.8` (unstable channel, wire protocol `v2`).
+Generated from `agentclientprotocol/agent-client-protocol` release `schema-v2.0.0-beta.9` (unstable channel, wire protocol `v2`).
 
 ```dart
 import 'package:acp_sdk/v2_unstable.dart';
@@ -13,7 +13,7 @@ import 'package:acp_sdk/v2_unstable.dart';
 ## Track Metadata
 
 - **Track ID:** `v2_unstable`
-- **Upstream tag:** `schema-v2.0.0-beta.8`
+- **Upstream tag:** `schema-v2.0.0-beta.9`
 - **Protocol version:** `2`
 - **Schema definitions:** `309`
 - **RPC methods:** `36`
@@ -114,7 +114,7 @@ Generated as Dart 3 `sealed class` hierarchies with a forward-compatible `*Unkno
 | `AuthMethod` | 3 | Describes an available authentication method. |
 | `AvailableCommand` | 3 | A command the Agent advertises to the Client. |
 | `AvailableCommandInput` | 2 | The input specification for a command. |
-| `BackgroundWork` | 4 | One piece of work running independently of the session's foreground work. |
+| `BackgroundWork` | 4 | An item in the `background` list of a `state_update` snapshot. Each item identifies work that continues independently of… |
 | `ClientResponse` | 2 | A JSON-RPC response object. |
 | `ContentBlock` | 7 | Content blocks represent displayable information in the Agent Client Protocol. |
 | `CreateElicitationRequest` | 3 | Request from the Agent to elicit structured user input. |
@@ -128,20 +128,20 @@ Generated as Dart 3 `sealed class` hierarchies with a forward-compatible `*Unkno
 | `EmbeddedResourceResource` | 2 | Resource content that can be embedded in a message. |
 | `ErrorData` | 4 | Schema for the `data` field of an error: the shapes ACP defines, or any other value. |
 | `IdleStateUpdate` | 8 | No foreground work is active. Background activity may continue. |
-| `InitialSessionConfigOption` | 3 | An initial value for a config option, sent in `configOptions` on a session setup request. |
+| `InitialSessionConfigOption` | 3 | One entry in the `configOptions` array of a session setup request. |
 | `McpServer` | 4 | Configuration for connecting to an MCP (Model Context Protocol) server. |
 | `MessageMcpResponse` | 2 | **UNSTABLE** |
 | `MultiSelectItems` | 3 | Items for a multi-select (array) property schema. |
 | `PlanUpdateContent` | 3 | Updated content for a plan. |
 | `ProxyResponse` | 2 | A JSON-RPC response object. |
 | `ReplayFrom` | 2 | Inclusive cursor describing where replayed session history begins. |
-| `RequestId` | 2 | A JSON-RPC request ID: a string or an integer. Unlike base JSON-RPC, it MUST NOT be `null`. |
+| `RequestId` | 2 | A string or integer that identifies a JSON-RPC request. |
 | `RequestPermissionOutcome` | 3 | The outcome of a permission request. |
 | `RequestPermissionSubject` | 3 | The operation requiring permission. |
 | `SessionConfigOption` | 3 | A session configuration option selector and its current state. |
 | `SessionConfigSelectOptions` | 2 | Possible values for a session configuration option. |
 | `SessionUpdate` | 29 | Different types of updates that can be sent while a session exists. |
-| `SetSessionConfigOptionRequest` | 3 | Request parameters for setting a session configuration option. |
+| `SetSessionConfigOptionRequest` | 3 | Parameters for `session/set_config_option`. |
 | `StateUpdate` | 5 | A snapshot of the session's aggregate foreground activity. |
 | `ToolCallContent` | 5 | Content produced by a tool call. |
 
@@ -324,7 +324,7 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `SessionOptionsCapabilities` | 0 | 1 | Capabilities for the `session/options` method. |
 | `SessionOptionsRequest` | 1 | 4 | Request parameters for `session/options`, which returns the config options a session would start with, without creating or… |
 | `SessionOptionsResponse` | 0 | 3 | Response from `session/options`. |
-| `SessionReference` | 1 | 2 | A display-only reference to another session that this tool call operates on, such as a subagent it created, delegated to, or is… |
+| `SessionReference` | 1 | 2 | A display-only reference to a session the tool call operates on. |
 | `SessionRewindCapabilities` | 0 | 1 | **UNSTABLE** |
 | `SessionRewound` | 1 | 2 | **UNSTABLE** |
 | `SessionStatusCapabilities` | 0 | 1 | **UNSTABLE** |

@@ -1,8 +1,8 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: agentclientprotocol/agent-client-protocol @ schema-v1.39.0 (stable)
+// Source: agentclientprotocol/agent-client-protocol @ schema-v1.39.1 (stable)
 
 /// Agent Client Protocol (ACP) SDK entrypoint for track `v1`
-/// (schema-v1.39.0, stable).
+/// (schema-v1.39.1, stable).
 library;
 
 export 'runtime.dart';

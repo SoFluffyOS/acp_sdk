@@ -14,7 +14,7 @@
 ## Auto-Generated Schema & RPC References
 
 - [Reference Overview](https://agentclientprotocol.sofluffy.io/docs/reference): Summary of all synced schema tracks
-- [ACP V1 Stable Reference](https://agentclientprotocol.sofluffy.io/docs/reference/v1): `schema-v1.39.0` (216 definitions, 29 RPC methods)
-- [ACP V1 Unstable Reference](https://agentclientprotocol.sofluffy.io/docs/reference/v1-unstable): `schema-v1.39.0` (286 definitions, 42 RPC methods)
-- [ACP V2 Stable Reference](https://agentclientprotocol.sofluffy.io/docs/reference/v2): `schema-v2.0.0-beta.8` (227 definitions, 22 RPC methods)
-- [ACP V2 Unstable Reference](https://agentclientprotocol.sofluffy.io/docs/reference/v2-unstable): `schema-v2.0.0-beta.8` (309 definitions, 36 RPC methods)
+- [ACP V1 Stable Reference](https://agentclientprotocol.sofluffy.io/docs/reference/v1): `schema-v1.39.1` (216 definitions, 29 RPC methods)
+- [ACP V1 Unstable Reference](https://agentclientprotocol.sofluffy.io/docs/reference/v1-unstable): `schema-v1.39.1` (286 definitions, 42 RPC methods)
+- [ACP V2 Stable Reference](https://agentclientprotocol.sofluffy.io/docs/reference/v2): `schema-v2.0.0-beta.9` (227 definitions, 22 RPC methods)
+- [ACP V2 Unstable Reference](https://agentclientprotocol.sofluffy.io/docs/reference/v2-unstable): `schema-v2.0.0-beta.9` (309 definitions, 36 RPC methods)

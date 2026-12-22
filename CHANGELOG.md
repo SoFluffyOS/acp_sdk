@@ -1,3 +1,9 @@
+## 1.39.1
+
+- Synced with upstream ACP schema releases: `v1`: `schema-v1.39.0` -> `schema-v1.39.1`, `v2`: `schema-v2.0.0-beta.8` -> `schema-v2.0.0-beta.9`.
+- Regenerated the Dart models, unions, enums and typed RPC clients and handlers for the updated tracks.
+- Unstable tracks can change incompatibly between upstream releases. Read the release notes before upgrading: [`schema-v1.39.1`](https://github.com/agentclientprotocol/agent-client-protocol/releases/tag/schema-v1.39.1), [`schema-v2.0.0-beta.9`](https://github.com/agentclientprotocol/agent-client-protocol/releases/tag/schema-v2.0.0-beta.9).
+
 ## 1.39.0
 
 - Synced with upstream ACP `schema-v1.39.0` (`v1`, `v1_unstable`) and `schema-v2.0.0-beta.8` (`v2`, `v2_unstable`).

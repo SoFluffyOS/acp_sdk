@@ -4,7 +4,7 @@ order: 3
 
 # ACP V1 Unstable Reference
 
-Generated from `agentclientprotocol/agent-client-protocol` release `schema-v1.39.0` (unstable channel, wire protocol `v1`).
+Generated from `agentclientprotocol/agent-client-protocol` release `schema-v1.39.1` (unstable channel, wire protocol `v1`).
 
 ```dart
 import 'package:acp_sdk/v1_unstable.dart';
@@ -13,7 +13,7 @@ import 'package:acp_sdk/v1_unstable.dart';
 ## Track Metadata
 
 - **Track ID:** `v1_unstable`
-- **Upstream tag:** `schema-v1.39.0`
+- **Upstream tag:** `schema-v1.39.1`
 - **Protocol version:** `1`
 - **Schema definitions:** `286`
 - **RPC methods:** `42`
@@ -313,7 +313,7 @@ Immutable Dart classes preserving unknown JSON fields in `extra` and honoring `x
 | `SessionOptionsCapabilities` | 0 | 1 | Capabilities for the `session/options` method. |
 | `SessionOptionsRequest` | 1 | 4 | Request parameters for `session/options`, which returns the config options a session would start with, without creating or… |
 | `SessionOptionsResponse` | 0 | 3 | Response from `session/options`. |
-| `SessionReference` | 1 | 2 | A display-only reference to another session that this tool call operates on, such as a subagent it created, delegated to, or is… |
+| `SessionReference` | 1 | 2 | A display-only reference to a session the tool call operates on. |
 | `SessionResumeCapabilities` | 0 | 1 | Capabilities for the `session/resume` method. |
 | `SessionStatusCapabilities` | 0 | 1 | **UNSTABLE** |
 | `SessionStatusRequest` | 1 | 2 | **UNSTABLE** |
